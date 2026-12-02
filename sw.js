@@ -1,4 +1,4 @@
-// build: 6.8.0  (updated by make-mobile-zip.bat - a changed sw.js makes the phone fetch the new version)
+// build: 6.8.2  (updated by make-mobile-zip.bat - a changed sw.js makes the phone fetch the new version)
 /* Offline mode for the Progression System.
    The phone keeps a copy of every file listed below and always starts from that copy (fast, works offline).
    When the little server (a-Shell) is running, the copy is refreshed in the background: a new version shows from the next start.
@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const url=new URL(r.url);
   if(url.origin!==location.origin){   // Google fonts: use the saved copy, fetch once when online
-    if(!/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)||/(firestore|identitytoolkit|securetoken)\./.test(url.hostname))return;   // 6.8.0: Firebase calls always go to the network, never into the cache
+    if(!/(^|\.)(googleapis|gstatic)\.com$/.test(url.hostname)||/(firestore|identitytoolkit|securetoken)\./.test(url.hostname))return;   // 6.8.2: Firebase calls always go to the network, never into the cache
     e.respondWith(caches.open(VERSION).then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{c.put(r,res.clone());return res}).catch(()=>new Response('',{status:504})))));
     return;
   }
