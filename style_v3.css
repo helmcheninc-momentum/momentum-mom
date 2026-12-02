@@ -1,0 +1,521 @@
+/* =====================================================================
+   PROGRESSION SYSTEM - STYLE V3  (Achievement-frame look)
+
+   1) BASE COLORS   -> change these to re-color the whole app
+   2) CONTRAST KNOBS-> percentages / gradients that shape all shades
+   3) RARITY COLORS -> color of "goal reached" boxes per rarity (bottom of this block)
+   4) FONTS, SHAPE & SIZE
+   Everything below the :root block uses only these variables.
+   ===================================================================== */
+:root{
+  /* ---------- 1) BASE COLORS ---------- */
+  --c-bg:#0b0b0c;          /* page background */
+  --c-panel:#1b1b1d;       /* boxes, rows, nav buttons */
+  --c-text:#ffffff;        /* main text */
+  --c-muted:#a8a8ad;       /* headings of groups, button text, secondary text */
+  --c-dim:#77777a;         /* subtitles under task names */
+  --c-border:#4a4a4e;      /* frames around boxes and buttons */
+  --c-progress:#3a7150;    /* progress bar fill (green) */
+  --c-done:#650d5b;        /* XP bar fill (purple) */
+  --c-action:#9d9da0;      /* primary buttons (+ New task, Save, Check in) - same neutral grey as the Check button, no blue tint */
+  --c-check:#9d9da0;       /* Check button on tasks (neutral grey) */
+  --c-danger:#B86B61;      /* reset / delete text */
+  --c-bad:#d63a3a;         /* completed bad treats (red) */
+  --c-bonus:#1eff00;       /* "+4 bonus" text */
+  --c-star:#ffd100;        /* star button of starred tasks */
+  --c-xp:#ffd75e;          /* XP amounts in tooltips (warm bright yellow) */
+
+  /* ---------- 2) CONTRAST KNOBS ---------- */
+  --grad-depth:70%;        /* how much darker the bottom of a box gradient is */
+  --deep:55%;              /* how dark empty bars and input fields are */
+  --raise:7%;              /* how much lighter headers and buttons are than a panel */
+  --gloss:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0) 45%,rgba(0,0,0,.35));      /* shine on progress bars */
+  --gloss-xp:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 68%,rgba(0,0,0,.35));   /* shine on the XP bar */
+  --bar-done:var(--c-progress);   /* fill of bars on goal-reached tasks (set to var(--c-done) for purple) */
+  --hover-brightness:1.3;
+
+  /* ---------- 3) RARITY COLORS ("goal reached" boxes) ---------- */
+  --rar-common:#9d9d9d;
+  --rar-uncommon:#18cd00;
+  --rar-rare:#0070dd;
+  --rar-epic:#a335ee;
+  --rar-legendary:#ff8000;
+  --rar-tint:30%;          /* how strongly the rarity color tints the box (0% = none, 100% = solid) */
+
+  /* ---------- 4) FONTS, SHAPE & SIZE ---------- */
+  --font-head:Marcellus,Georgia,serif;
+  --font-body:"Archivo Narrow","Arial Narrow",Arial,sans-serif;
+  --radius-box:6px;        /* panels and task boxes */
+  --radius-ctl:4px;        /* buttons, nav buttons, icon frames */
+  --radius-bar:6px;
+  --frame-size:62px;       /* icon frame (task icons are drawn inside, 256x256 images are scaled to fit) */
+  --frame-border:3px;
+  --emoji-size:32px;
+  --icon-fit:cover;        /* cover = fill the frame, contain = show whole image */
+  --xp-height:26px;
+  --bar-height:26px;
+  --nav-width:250px;
+
+  /* ---------- DERIVED SHADES (calculated; you normally don't edit these) ---------- */
+  --panel-low:   color-mix(in srgb,var(--c-panel),black var(--grad-depth));
+  --head-top:    color-mix(in srgb,var(--c-panel),white var(--raise));
+  --head-low:    color-mix(in srgb,var(--c-panel),black 25%);
+  --btn-top:     color-mix(in srgb,var(--c-panel),white var(--raise));
+  --btn-low:     color-mix(in srgb,var(--c-panel),black 15%);
+  --field:       color-mix(in srgb,var(--c-bg),black var(--deep));
+  --line-soft:   color-mix(in srgb,var(--c-border),black 20%);
+  --bar-edge:    color-mix(in srgb,var(--c-border),black 50%);
+  --action-low:  color-mix(in srgb,var(--c-action),black 70%);
+  --action-bonus:color-mix(in srgb,var(--c-border),#494D56 60%);
+  --check-low:   color-mix(in srgb,var(--c-check),black 70%);
+  --check-bonus: color-mix(in srgb,var(--c-border),#505050 60%);
+  --page-top:    color-mix(in srgb,var(--c-bg),white 5%);
+}
+
+/* ===== PAGE ===== */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--page-top),var(--c-bg) 400px) var(--c-bg);color:var(--c-text);font:15px/1.35 var(--font-body)}
+button,input,textarea,select{font-family:var(--font-body)}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--c-muted);outline-offset:2px}
+
+/* ===== HEADER ===== */
+.top{display:flex;align-items:center;gap:22px;padding:20px max(40px,calc((100% - 1200px)/2));background:linear-gradient(var(--head-top),var(--panel-low));border-bottom:2px solid var(--c-border);box-shadow:0 1px 0 #000}
+.lvl{flex:none;width:66px;height:66px;margin:3px;border-radius:50%;display:grid;place-items:center;background:#000;border:4px solid var(--c-border);box-shadow:0 0 0 3px var(--c-dim),inset 0 2px 20px 16px #00000033;font-size:26px;color:var(--c-text)}
+.hd{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.hd h1{margin:0;padding:12px;font-size:17px;font-weight:400;background:linear-gradient(var(--head-top),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000}
+
+/* ===== XP BAR: fill + 20 dividers (every 5%) ===== */
+.xpbar{position:relative;height:var(--xp-height);overflow:hidden;background:var(--field);border:2px solid var(--bar-edge);border-radius:var(--radius-bar);box-shadow:0 0 0 1px #000,inset 0 2px 5px #000}
+.xpbar i{display:block;height:100%;background-color:var(--c-done);background-image:var(--gloss-xp)}
+.xpbar u{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 1px),rgba(34,34,34,.9) calc(5% - 1px),rgba(34,34,34,.9) 5%)}
+.xpbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;text-shadow:1px 1px 0 #000}
+
+/* ===== LAYOUT ===== */
+.wrap{display:flex;gap:30px;padding:28px 40px;max-width:1280px;margin:0 auto}
+nav{width:var(--nav-width);flex:none;display:flex;flex-direction:column;gap:6px;align-self:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* headline row of "Available today" with the sorting button on the far right */
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.hrow h3{margin:0}
+.sortbtn{flex:none;height:28px;padding:0 12px;font-size:14px}
+h3{margin:10px 0 0;font:400 18px var(--font-head);color:var(--c-text);text-shadow:1px 1px 0 #000}
+.list{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--c-muted);padding:18px;border:1px dashed var(--line-soft);border-radius:var(--radius-box)}
+.goalgap{height:calc(var(--frame-size) + 20px)}   /* blank space between "Available today" and "Goal reached" (about one task high) */
+
+/* ===== NAVIGATION (left) ===== */
+nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 14px;text-align:left;color:var(--c-text);font-size:17px;background:linear-gradient(var(--head-top),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000}
+nav button.cat{border-color:var(--line-soft);color:var(--c-muted);font:400 16px var(--font-head);text-shadow:1px 1px 0 #000}
+nav button.cat .nc{font:700 16px var(--font-body);color:var(--c-text);text-shadow:none}
+nav button:hover{border-color:var(--c-muted)}
+nav button.on{border-color:var(--c-muted);color:var(--c-text)}
+.navsec{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.sechd{margin:0 2px 2px;font:400 15px var(--font-head);color:var(--c-muted)}
+
+/* ===== PANEL (Progress overview) ===== */
+.panel{border-radius:var(--radius-box);background:linear-gradient(var(--c-panel),var(--panel-low));border:2px solid var(--c-border);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.panel h2{margin:0;padding:8px 0;text-align:center;font:400 19px var(--font-head);text-shadow:1px 1px 0 #000;background:linear-gradient(var(--head-top),var(--head-low));border-bottom:2px solid var(--line-soft)}
+.pbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.foldrow{display:flex}
+.panel .pbody h3:first-of-type{margin-top:0}
+.panel .list .task{box-shadow:0 0 0 1px #000}
+.foldrow .btn{height:28px;padding:0 10px;font-size:14px}
+.secbox .sechd{margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.grid .crow:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}
+.crow{cursor:pointer}
+.crow:hover .bar{border-color:var(--c-muted)}
+
+/* ===== PROGRESS BARS ===== */
+.bar{position:relative;height:var(--bar-height);overflow:hidden;background:var(--field);border:2px solid var(--bar-edge);border-radius:var(--radius-bar);box-shadow:0 0 0 1px #000,inset 0 2px 5px #000}
+.bar.big{height:28px}
+.bar i{display:block;height:100%;background-color:var(--c-progress);background-image:var(--gloss)}
+.bar.gold i,.done .bar i{background-color:var(--bar-done)}
+.bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;font-size:15px;font-weight:700;text-shadow:1px 1px 0 #000}
+.bar b .l{margin-right:auto;font:400 18px var(--font-head);color:var(--c-text);text-shadow:1px 1px 0 #000}
+.bar.big b{font-size:16px}
+
+/* ===== TASK BOX ===== */
+.task{display:flex;align-items:center;gap:18px;padding:10px 14px 10px 10px;border-radius:var(--radius-box);background:linear-gradient(var(--c-panel),var(--panel-low));border:2px solid var(--c-border);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.tmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.nm{font:400 18px var(--font-head);color:#f9f9f9;text-shadow:1px 1px 0 #000;text-align:center}
+.sub{font-size:15px;font-weight:500;color:var(--c-dim)}
+.sub .bn{color:var(--c-bonus)}
+.bar.rowbar{width:70%;height:22px}
+.bar.rowbar b{justify-content:center;font-size:14px}
+
+/* "Achieved Goals" box (same look as a task box, no buttons): right spacer keeps the bar centered like in task rows */
+.ico.ghost{visibility:hidden}   /* invisible icon-sized spacer: keeps the slim Bad Treats bar as wide as the Achieved Goals bar */
+.task.ach::after{content:"";flex:none;width:var(--frame-size)}
+/* inside the panel the box needs a lighter background and border to stand out like a normal task box does on the page */
+.panel .task.ach:not(.done){background:linear-gradient(var(--head-top),var(--c-panel));border-color:color-mix(in srgb,var(--c-border),white 22%)}
+.panel .task.ach{box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+
+/* ===== ICON FRAME ===== */
+.ico{position:relative;flex:none;width:var(--frame-size);height:var(--frame-size);display:grid;place-items:center;overflow:hidden;font-size:var(--emoji-size);border-radius:var(--radius-ctl);background:radial-gradient(#3a3a3e,#111);border:var(--frame-border) solid var(--c-muted);box-shadow:0 0 0 1px #000,inset 0 0 12px #000}
+.ico img{width:100%;height:100%;object-fit:var(--icon-fit)}
+.ico img.rar{position:absolute;inset:0;object-fit:fill;pointer-events:none}   /* rarity frame image (icons/rarity/...) */
+
+/* ===== RARITY COLORS FOR "GOAL REACHED" BOXES ===== */
+.task{--rc:var(--rar-common)}                      /* fallback */
+.task.rarity-common{--rc:var(--rar-common)}
+.task.rarity-uncommon{--rc:var(--rar-uncommon)}
+.task.rarity-rare{--rc:var(--rar-rare)}
+.task.rarity-epic{--rc:var(--rar-epic)}
+.task.rarity-legendary{--rc:var(--rar-legendary)}
+.task .ico{border-color:var(--rc)}                 /* icon border always in rarity color */
+.task.done{
+  background:linear-gradient(color-mix(in srgb,var(--rc) var(--rar-tint),#100f0b),#100f0b);
+  border-color:var(--rc);
+  box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 10px color-mix(in srgb,var(--rc) 18%,transparent);
+}
+.task.done .ico{border-color:var(--rc)}
+
+/* completed bad treat: red instead of the rarity color */
+.task.done.badtask{--rc:var(--c-bad)}
+.task.done.badtask .bar i{background-color:color-mix(in srgb,var(--c-bad),black 35%)}
+
+/* ===== DESCRIPTION TEXT COLORS (tags in the description) ===== */
+.tc-c{color:var(--rar-common)}
+.tc-uc{color:var(--rar-uncommon)}
+.tc-r{color:var(--rar-rare)}
+.tc-e{color:var(--rar-epic)}
+.tc-l{color:var(--rar-legendary)}
+
+/* ===== BUTTONS ===== */
+.btn,.side button,.navbtn,.cal-grid button{color:var(--c-muted);font-weight:600;background:linear-gradient(var(--btn-top),var(--btn-low));border:1px solid #000;border-radius:var(--radius-ctl);box-shadow:0 0 0 1px var(--c-border)}
+.btn{height:34px;padding:0 14px;font-size:15px}
+.btn:hover,.navbtn:hover,.side button:hover:not(:disabled){filter:brightness(var(--hover-brightness))}
+.btn.primary,.claim{color:#fff;font-weight:700;text-shadow:1px 1px 0 #000;background:linear-gradient(180deg,var(--c-action),var(--action-low));border:1px solid #000;border-radius:var(--radius-ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px #797979}
+.btn.danger{color:var(--c-danger)}
+.claim{flex:none;width:118px;height:36px;font-size:16px}
+.claim{background:linear-gradient(180deg,var(--c-check),var(--check-low))}   /* neutral grey, no blue tint */
+.claim.bonus{background:linear-gradient(180deg,var(--check-bonus),var(--check-low))}
+.claim:hover:not(:disabled){filter:brightness(var(--hover-brightness))}
+.claim:disabled{cursor:default;color:#8a8a90;text-shadow:none;background:linear-gradient(#3e3e3e,#1c1c1f);box-shadow:0 0 0 1px var(--c-border)}
+.tact{flex:none;display:flex;align-items:center;gap:8px}
+.side{display:flex;flex-direction:column;gap:4px}
+.side button{width:28px;height:24px;padding:0;font-size:14px}
+.side button:disabled{opacity:.3;cursor:default}
+
+/* ===== DATE NAVIGATION ===== */
+.cal{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}
+.navbtn{width:44px;height:40px;color:#fff;font-size:15px}
+.datepill{height:40px;padding:0 22px;font-size:17px;color:var(--c-text);background:linear-gradient(var(--head-top),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000}
+.datepill:hover{border-color:var(--c-muted)}
+.cal-pop{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;z-index:8;width:min(310px,92vw);padding:12px;background:linear-gradient(var(--c-panel),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-box);box-shadow:0 0 0 1px #000,0 4px 16px #000}
+.cal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font:400 17px var(--font-head)}
+.cal-hd .btn{width:34px;padding:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-grid span{color:var(--c-dim);font-size:13px}
+/* every day is styled like the "Achieved Goals" box: grey box = not reached / not checked in, then uncommon, rare, epic, legendary fill */
+.cal-grid button{--rc:var(--rar-common);padding:7px 0;font-size:15px;color:var(--c-text);font-weight:500;background:linear-gradient(var(--head-top),var(--c-panel));border:2px solid color-mix(in srgb,var(--c-border),white 22%);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.cal-grid button.rarity-uncommon{--rc:var(--rar-uncommon)}
+.cal-grid button.rarity-rare{--rc:var(--rar-rare)}
+.cal-grid button.rarity-epic{--rc:var(--rar-epic)}
+.cal-grid button.rarity-legendary{--rc:var(--rar-legendary)}
+.cal-grid button.done{background:linear-gradient(color-mix(in srgb,var(--rc) var(--rar-tint),#100f0b),#100f0b);border-color:var(--rc);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 8px color-mix(in srgb,var(--rc) 18%,transparent)}
+.cal-grid button:hover{filter:brightness(var(--hover-brightness))}
+.cal-grid button.today{color:var(--c-text);font-weight:700;text-decoration:underline}
+.cal-grid button.sel{outline:2px solid var(--c-text);outline-offset:1px;font-weight:700}
+.cal-foot{margin-top:8px;text-align:center}
+
+/* ===== TOOLS ===== */
+.toolbar{display:flex;align-items:center;gap:12px;margin-top:8px}
+.toolbar #status{margin-left:auto;font-size:14px;color:var(--c-muted);text-align:right}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tools[hidden]{display:none}
+
+/* ===== CHECK-IN BOX ===== */
+.checkin{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 18px;border-radius:var(--radius-box);background:linear-gradient(var(--c-panel),var(--panel-low));border:2px solid var(--c-border);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000;color:var(--c-muted)}
+.checkin p{margin:0;font:400 18px var(--font-head)}
+.checkin .btn{height:40px;padding:0 28px;font-size:17px}
+
+/* ===== TOOLTIP & POPUP MESSAGE ===== */
+#tip{position:fixed;display:none;z-index:9;max-width:300px;padding:10px 12px;background:color-mix(in srgb,var(--field) 85%,transparent);border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000,0 4px 16px #000;pointer-events:none}
+#tip h4{margin:0 0 4px;font:400 17px var(--font-head);-webkit-text-stroke:.6px currentColor;letter-spacing:.2px;color:var(--tc,var(--c-text));text-shadow:1px 1px 0 #000}   /* task name in its rarity color; Marcellus has no bold file, so a thin outline in the text color (text-stroke) makes it bolder */
+#tip.rarity-common{--tc:var(--rar-common)}
+#tip.rarity-uncommon{--tc:var(--rar-uncommon)}
+#tip.rarity-rare{--tc:var(--rar-rare)}
+#tip.rarity-epic{--tc:var(--rar-epic)}
+#tip.rarity-legendary{--tc:var(--rar-legendary)}
+#tip p{margin:0 0 6px;font-size:15px}
+#tip small{color:var(--c-muted);font-size:13px}
+#tip .tipxp{margin:-2px 0 6px;color:var(--c-xp);font-weight:700;font-size:15px}   /* "12 XP each" line below the description */
+#tip .xp{color:var(--c-xp);font-weight:700;white-space:nowrap}   /* XP amounts */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 18px;background:var(--field);border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000;color:var(--c-text);font-weight:600;z-index:10;transition:opacity .4s}
+
+/* ===== DIALOGS ===== */
+dialog{width:min(460px,94vw);padding:18px;color:var(--c-text);background:linear-gradient(var(--c-panel),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-box);box-shadow:0 0 0 1px #000,0 8px 32px #000}
+dialog::backdrop{background:color-mix(in srgb,black 65%,transparent)}
+dialog h3{margin:0 0 10px}
+dialog .note{margin:0 0 10px;color:var(--c-muted);font-size:14px}
+dialog label{display:block;margin-bottom:8px;font-size:14px;color:var(--c-muted)}
+dialog input,dialog textarea,dialog select{display:block;width:100%;margin-top:2px;padding:6px 8px;color:var(--c-text);background:var(--field);border:1px solid var(--line-soft);border-radius:var(--radius-ctl);font-size:15px}
+dialog select option{background:var(--field);color:var(--c-text)}
+dialog input::placeholder,dialog textarea::placeholder{color:var(--c-dim)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.btns .sp{flex:1}
+.prev{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 4px}
+.prev th,.prev td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line-soft)}
+.prev th{color:var(--c-muted);font-weight:400}
+.prev td:first-child,.prev th:first-child{text-align:left}
+
+/* settings window: scrollable, one section per box */
+#setdlg{width:min(560px,94vw);max-height:90vh;overflow:auto}
+.setsec{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+.setsec h4{margin:0 0 6px;font:400 17px var(--font-head)}
+/* Sound settings: sliders */
+.sndrow b{color:var(--c-text);font-weight:600}
+dialog input[type=range]{padding:0;background:none;border:0;accent-color:var(--c-action)}
+
+/* ===== STAR (favourite tasks) ===== */
+.side button.star{font-size:15px;line-height:1}
+.side button.star.on{color:var(--c-star);text-shadow:0 0 6px color-mix(in srgb,var(--c-star) 60%,transparent),1px 1px 0 #000}
+.list.starred{margin-bottom:4px}
+
+/* ===== AVAILABLE TODAY: collapsible categories ===== */
+.catfold{display:flex;flex-direction:column;gap:10px}
+.cathead{display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 16px;text-align:left;color:var(--c-text);background:linear-gradient(var(--head-top),var(--panel-low));border:2px solid var(--c-border);border-radius:var(--radius-box);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.cathead:hover{border-color:var(--c-muted)}
+.cathead .cn{flex:1;min-width:0;font:400 18px var(--font-head);text-shadow:1px 1px 0 #000}
+.cathead .cc{flex:none;font-weight:700;font-size:16px}
+.cathead .car{flex:none;min-width:64px;text-align:right;font-size:14px;font-weight:600;color:var(--c-muted)}
+.catfold.open>.cathead{border-color:var(--c-muted)}
+.catfold.alldone .cc{color:var(--c-bonus)}
+.catfold>.list{padding-left:14px;border-left:2px solid var(--line-soft);margin-left:8px}
+
+/* ===== ACHIEVED GOALS BOX: BLOOM =====
+   The whole card glows softly, the icon and the card border glow the most (like light bloom).
+   It breathes: slow inhale (0-42%), slight rise (42-58%), hold (58-66%), quick exhale (66-77%), slow fade (77-100%).
+   Common (some goals done, target not reached yet) blooms at half the strength.   */
+:root{
+  --bloom-common:15s;
+  --bloom-uncommon:4s;
+  --bloom-rare:3s;
+  --bloom-epic:2.8s;
+  --bloom-legendary:2.8s;
+  --bloom-strength-common:.55;      /* = half of uncommon */
+  --bloom-strength:.67;             /* uncommon, rare, epic */
+  --bloom-strength-legendary:1;     /* = 1.5x epic */
+  --bloom-pale:90%;                 /* rarity color in the bright, less saturated bloom tone (rest is white) */
+  --box-border:2.5px;                 /* border of the Achieved Goals box */
+}
+.task.achbox{position:relative;--bp:0s;--sw:0}
+.task.achbox.some.rarity-common{--bp:var(--bloom-common);--sw:var(--bloom-strength-common)}
+.task.achbox.done.rarity-uncommon{--bp:var(--bloom-uncommon);--sw:var(--bloom-strength)}
+.task.achbox.done.rarity-rare{--bp:var(--bloom-rare);--sw:var(--bloom-strength)}
+.task.achbox.done.rarity-epic{--bp:var(--bloom-epic);--sw:var(--bloom-strength)}
+.task.achbox.done.rarity-legendary{--bp:var(--bloom-legendary);--sw:var(--bloom-strength-legendary)}
+.task.achbox .ico{overflow:visible}
+.task.achbox .ico img{border-radius:2px}
+/* light layers, added on top with "screen" so they brighten like real light */
+.task.achbox.some::before,.task.achbox.some .ico::after{
+  content:"";position:absolute;pointer-events:none;z-index:1;
+  --pale:color-mix(in srgb,var(--rc) var(--bloom-pale),white);
+  mix-blend-mode:screen;opacity:0;
+  animation:achBloom var(--bp) infinite;
+}
+/* card: soft wash over the whole box, bright border, wide halo */
+.task.achbox.some::before{
+  inset:calc(var(--box-border,2px) * -1);border-radius:var(--radius-box);
+  background:radial-gradient(120% 140% at 50% 50%,transparent 55%,color-mix(in srgb,var(--rc) 14%,transparent));
+  box-shadow:
+    inset 0 0 0 1px var(--pale),
+    inset 0 0 14px color-mix(in srgb,var(--pale) 45%,transparent),
+    inset 0 0 40px color-mix(in srgb,var(--rc) 18%,transparent),
+    0 0 4px var(--pale),
+    0 0 12px color-mix(in srgb,var(--rc) 70%,transparent),
+    0 0 28px color-mix(in srgb,var(--rc) 35%,transparent);
+}
+/* icon: the brightest part */
+.task.achbox.some .ico::after{
+  inset:calc(var(--frame-border) * -1);border-radius:var(--radius-ctl);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--pale) 22%,transparent),transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--pale),
+    inset 0 0 12px color-mix(in srgb,var(--pale) 60%,transparent),
+    0 0 6px var(--pale),
+    0 0 16px var(--rc),
+    0 0 34px color-mix(in srgb,var(--rc) 45%,transparent);
+}
+@keyframes achBloom{
+  0%  {opacity:0;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  19% {opacity:calc(var(--sw) * .85);animation-timing-function:cubic-bezier(.3,0,.7,1)}
+  45%,55%{opacity:var(--sw);animation-timing-function:cubic-bezier(.55,0,.85,.45)}
+  70% {opacity:calc(var(--sw) * .3);animation-timing-function:cubic-bezier(.3,.3,.55,1)}
+  100%{opacity:0}
+}
+/* phone set to "Reduce Motion": steady soft bloom */
+@media(prefers-reduced-motion:reduce){.task.achbox.some::before,.task.achbox.some .ico::after{animation:none;opacity:calc(var(--sw) * .7)}}
+
+/* ===== SUMMARY DROP-DOWN (Tasks / History) ===== */
+nav button.sumbtn .dd{font-size:14px;color:var(--c-muted)}
+.subnav{display:flex;flex-direction:column;gap:6px;margin:0 0 0 14px;padding-left:10px;border-left:2px solid var(--line-soft)}
+.subnav button{height:38px;border-color:var(--line-soft);color:var(--c-muted);font:400 16px var(--font-head);text-shadow:1px 1px 0 #000}
+.subnav button.on{border-color:var(--c-muted);color:var(--c-text)}
+
+/* ===== LEGACY BOX: line graph of achieved goals (History screen) ===== */
+.chart{width:100%;min-height:240px;border-radius:var(--radius-box);background:linear-gradient(var(--field),color-mix(in srgb,var(--field),var(--c-panel) 40%));border:2px solid var(--bar-edge);box-shadow:0 0 0 1px #000,inset 0 2px 5px #000;overflow:hidden}
+.chart svg{display:block}
+.chartnote{margin:0;font-size:14px;color:var(--c-dim)}
+.lg-grid{stroke:var(--line-soft);stroke-width:1;stroke-dasharray:3 4}
+.lg-ax{fill:var(--c-dim);font:600 13px var(--font-body)}
+.lg-area{fill:url(#lgfill)}
+.lg-s1{stop-color:var(--c-done);stop-opacity:.45}
+.lg-s2{stop-color:var(--c-done);stop-opacity:0}
+.lg-line{fill:none;stroke:var(--c-done);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c-done) 80%,transparent))}
+.lg-hi{fill:none;stroke:color-mix(in srgb,var(--c-done),white 40%);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transform:translateY(-1.5px)}   /* shine on top of the line, like the XP bar */
+.lg-dot{stroke:#000;stroke-width:2;fill:var(--rar-common)}
+.lg-dot.rar-uncommon{fill:var(--rar-uncommon)}
+.lg-dot.rar-rare{fill:var(--rar-rare)}
+.lg-dot.rar-epic{fill:var(--rar-epic)}
+.lg-dot.rar-legendary{fill:var(--rar-legendary)}
+.lg-none{fill:var(--field);stroke:var(--c-border);stroke-width:2}
+.lg-val{fill:var(--c-text);font:700 14px var(--font-body);paint-order:stroke;stroke:#000;stroke-width:3px}
+.lg-day{fill:var(--c-muted);font:400 14px var(--font-head)}
+.lg-pt{cursor:pointer}
+.lg-pt:hover .lg-dot,.lg-pt:hover .lg-none{filter:brightness(var(--hover-brightness));stroke:var(--c-text)}
+.lg-pt.cur .lg-dot{stroke:var(--c-text);stroke-width:2.5}
+.lg-pt.cur .lg-day{fill:var(--c-text);text-decoration:underline}
+
+/* ===== TASK WINDOW (new / edit task) ===== */
+[hidden]{display:none!important}
+#dtName{font-family:var(--font-head);text-shadow:1px 1px 0 #000}
+dialog .fld{margin-bottom:8px}
+dialog .lblrow{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:14px;color:var(--c-muted)}
+dialog small{display:block;margin-top:3px;font-size:12px;color:var(--c-dim)}
+.iconrow{display:flex;align-items:center;gap:8px}
+.iconrow input{flex:1;min-width:0;margin:0}
+.iconrow .btn{flex:none}
+.ico.icoprev{width:40px;height:40px;font-size:22px;border-width:2px}
+/* "colors" hint: hover (or focus) shows the tags in their real colors */
+.colhint{position:relative;color:var(--c-text);border-bottom:1px dotted var(--c-muted);cursor:help}
+.colpop{display:none;position:absolute;left:-10px;top:100%;z-index:5;width:280px;padding:10px 12px;margin-top:4px;font-size:13px;color:var(--c-muted);background:var(--field);border:2px solid var(--c-border);border-radius:var(--radius-ctl);box-shadow:0 0 0 1px #000,0 4px 16px #000;cursor:default}
+.colpop::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}   /* keeps the box open while moving the mouse into it */
+.colhint:hover .colpop,.colhint:focus-within .colpop{display:block}
+.colpop button{display:block;margin-top:4px;padding:2px 0;background:none;border:0;font:700 15px var(--font-body);text-shadow:1px 1px 0 #000;cursor:pointer}
+.colpop button:hover{filter:brightness(var(--hover-brightness));text-decoration:underline}
+/* collapsed "More settings" */
+.more{margin:2px 0 8px;padding:0 10px;border:1px solid var(--line-soft);border-radius:var(--radius-ctl);background:color-mix(in srgb,var(--field) 50%,transparent)}
+.more summary{padding:8px 0;font-size:14px;font-weight:600;color:var(--c-muted);cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"▸ "}
+.more[open] summary::before{content:"▾ "}
+.more[open] summary{border-bottom:1px solid var(--line-soft);margin-bottom:8px}
+
+/* Settings window: icon fields with a Choose button */
+.stateicons{gap:0 10px}
+.stateicons .btn{flex:none;padding:0 10px}
+
+/* ===== INVENTORY (Summary > Inventory) ===== */
+:root{--inv-slot:58px;--inv-gap:5px}
+.invgrid{display:grid;grid-template-columns:repeat(var(--inv-cols),var(--inv-slot));gap:var(--inv-gap);justify-content:center;padding:12px;border-radius:var(--radius-box);background:linear-gradient(#141415,#0a0a0b);border:2px solid var(--bar-edge);box-shadow:0 0 0 1px #000,inset 0 2px 8px #000}
+.slot{position:relative;width:var(--inv-slot);height:var(--inv-slot);--rc:var(--rar-common)}
+.slot.rarity-uncommon{--rc:var(--rar-uncommon)}
+.slot.rarity-rare{--rc:var(--rar-rare)}
+.slot.rarity-epic{--rc:var(--rar-epic)}
+.slot.rarity-legendary{--rc:var(--rar-legendary)}
+.slot .ico{width:100%;height:100%;border-color:var(--rc);cursor:default}
+.slot:not(.empty):hover .ico{filter:brightness(var(--hover-brightness))}
+.slot .cnt{position:absolute;right:5px;bottom:2px;z-index:2;font:700 15px var(--font-body);color:#fff;pointer-events:none;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 4px #000}
+.slot.empty{border-radius:var(--radius-ctl);background:radial-gradient(circle at 50% 40%,#232325,#121213 70%);border:2px solid #29292b;box-shadow:0 0 0 1px #000,inset 0 0 10px #000}
+
+/* ===== CODEX (Summary > Codex): compact table of all tasks ===== */
+.cstats,.cavgs,.csorts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;color:var(--c-muted)}
+.cstats b{color:var(--c-text)}
+.cstats .xpy,.cday b{color:var(--c-xp)}
+.clbl{color:var(--c-dim)}
+.cavg{font-weight:700;color:var(--c-text)}
+.cavg small{color:var(--c-dim);font-weight:500}
+.csorts{gap:6px}
+.csorts .btn{height:28px;padding:0 10px;font-size:14px}
+.csorts .btn.on{color:var(--c-text);box-shadow:0 0 0 1px var(--c-muted)}
+.codex h3 small{font:600 14px var(--font-body);color:var(--c-dim)}
+.ctab{width:100%;border-collapse:separate;border-spacing:0 4px}
+.ctab th{padding:0 8px 2px;text-align:left;font-size:13px;font-weight:600;color:var(--c-dim);white-space:nowrap}
+.ctab td{padding:4px 8px;vertical-align:middle;background:linear-gradient(var(--c-panel),var(--panel-low));border-top:1px solid var(--line-soft);border-bottom:1px solid #000}
+.ctab td:first-child{border-left:1px solid var(--line-soft);border-radius:var(--radius-ctl) 0 0 var(--radius-ctl);padding:4px}
+.ctab td:last-child{border-right:1px solid var(--line-soft);border-radius:0 var(--radius-ctl) var(--radius-ctl) 0}
+.orow{--rc:var(--rar-common)}
+.orow.rarity-uncommon{--rc:var(--rar-uncommon)}
+.orow.rarity-rare{--rc:var(--rar-rare)}
+.orow.rarity-epic{--rc:var(--rar-epic)}
+.orow.rarity-legendary{--rc:var(--rar-legendary)}
+.orow:hover td{filter:brightness(1.12)}
+.cico{display:block;padding:0;background:none;border:0}
+.cico .ico{width:40px;height:40px;font-size:20px;border-width:2px;border-color:var(--rc)}
+.cico:hover .ico{filter:brightness(var(--hover-brightness))}
+.cname{width:100%;font:400 16px var(--font-head);text-shadow:1px 1px 0 #000}
+.cname small{display:block;font:500 12px var(--font-body);color:var(--c-dim);text-shadow:none;letter-spacing:.3px}
+.cstar{color:var(--c-star)}
+.ctab select,.ctab input{height:30px;padding:0 6px;color:var(--c-text);background:var(--field);border:1px solid var(--line-soft);border-radius:var(--radius-ctl);font:600 14px var(--font-body)}
+.ctab select{width:116px}
+.ctab input{width:64px;text-align:right}
+.ctab select:focus,.ctab input:focus{border-color:var(--c-muted);outline:none}
+.cday{width:150px}
+.cbar{position:relative;height:22px;min-width:130px;overflow:hidden;background:var(--field);border:2px solid var(--bar-edge);border-radius:var(--radius-bar);box-shadow:0 0 0 1px #000,inset 0 2px 5px #000}
+.cbar i{display:block;height:100%;background-color:var(--c-done);background-image:var(--gloss-xp)}
+.cbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-size:14px;text-shadow:1px 1px 0 #000}
+.cpct{width:56px;text-align:right;font-weight:600;color:var(--c-muted);white-space:nowrap}
+.ctab .cedit{width:30px;height:28px;padding:0}
+
+/* ===== PAGE LAYOUT (desktop): header fixed on top, left menu and main column scroll separately, tools at the bottom of the left menu ===== */
+.cal{margin-top:0}
+.hd h1{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hd h1 .cal{flex:none;gap:8px}
+.hd h1 .navbtn{width:36px;height:32px;font-size:13px}
+.hd h1 .datepill{height:32px;padding:0 16px;font-size:15px}
+.cal-pop{bottom:auto;top:100%;left:auto;right:0;transform:none;margin:10px 0 0;text-align:left;font-family:var(--font-body)}   /* calendar frame opens downwards, right-aligned to the header box */
+.top{position:relative;z-index:30}
+.sidebar{display:flex;flex-direction:column;width:var(--nav-width);flex:none;min-height:0}
+.navtools{flex:none;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.toolbar{margin-top:0}
+.navtools .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.navtools .tools[hidden]{display:none}
+.navtools .tools .btn{height:auto;min-height:32px;padding:6px 8px;font-size:13px;line-height:1.15;white-space:normal;text-align:center}
+.navtools #bNew{grid-column:1/-1}
+@media(min-width:861px){
+  html,body{height:100%}
+  body{height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .top{flex:none}
+  .wrap{flex:1;min-height:0;width:100%;overflow:hidden;padding-top:20px;padding-bottom:20px}
+  nav{flex:1;min-height:0;width:auto;align-self:stretch;overflow-y:auto;padding-right:6px}
+  .col{overflow-y:auto;height:100%;min-height:0;padding:0 8px 24px 0}
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:860px){
+  .wrap{flex-direction:column;padding:20px 16px}
+  .sidebar{display:contents}
+  nav{order:0}
+  .col{order:1}
+  .navtools{order:2;margin-top:8px}
+  .hd h1{padding:10px 14px}
+  .hd h1 .cal{width:100%}
+  .hd h1 .datepill{flex:1;min-width:0;white-space:nowrap;padding:0 6px;font-size:13px}
+  .cal-pop{right:0;left:auto;max-width:calc(100vw - 24px)}
+  .navtools .tools{display:flex;flex-wrap:wrap}
+  nav{width:100%;flex-direction:row;flex-wrap:wrap}
+  .navsec{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .navsec .sechd{width:100%;margin:0}
+  .grid{grid-template-columns:1fr}
+  .grid .crow:last-child:nth-child(odd){width:100%}
+  .task{flex-wrap:wrap}
+  .tmid{flex-basis:calc(100% - 100px)}
+  .bar.rowbar{width:100%}
+  .side{display:none}
+  .datepill{min-width:0;flex:1}
+}
+/* 6.4.2: star in the tooltip of a "Still to find" item + highlighted / starred slots */
+#tip.pin{pointer-events:auto}
+#tip .tipstar{position:absolute;top:4px;right:6px;width:34px;height:34px;padding:0;border:0;background:none;color:var(--c-muted);font-size:22px;line-height:34px;cursor:pointer;text-shadow:1px 1px 0 #000}
+#tip .tipstar.on{color:var(--rar-legendary)}
+#tip.pin h4{padding-right:34px}
+.slot.missing{position:relative}
+.slot.missing.sel{outline:2px solid var(--rc,var(--c-text));outline-offset:2px;border-radius:4px}
+.slot.missing.sel .ico>*{filter:none!important;opacity:1!important}   /* the selected item lights up */
+.slot .mstar{position:absolute;top:-6px;right:-6px;font-style:normal;font-size:14px;color:var(--rar-legendary);text-shadow:1px 1px 0 #000;pointer-events:none}

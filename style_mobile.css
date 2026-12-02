@@ -1,0 +1,341 @@
+/* ===== MOBILE / TOUCH LAYER (loaded after style_v3.css + arcane.css; the desktop files stay untouched) =====
+   iPad (>= 861px wide) keeps the desktop layout with bigger touch targets.
+   iPhone / narrow windows (<= 860px) get one scrolling page, a chip-row menu, a floating Tools button and bottom-sheet dialogs. */
+:root{--tap:44px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,.navbtn,.datepill,.cico,.slot{touch-action:manipulation}
+input,select,textarea{font-size:16px}   /* iOS zooms into smaller fields */
+@media(min-width:861px){body{height:100vh;height:100dvh}}
+
+/* ---------- touch screens of any size ---------- */
+@media(pointer:coarse){
+  #bTools{white-space:nowrap}
+  .btn,.navbtn,.claim,.datepill{min-height:40px}
+  .side button{width:40px;height:40px;font-size:17px}
+  .tools .btn{min-height:44px}
+  .cal-grid button{min-height:40px}
+  select,input[type=number]{min-height:40px}
+  .tact{gap:10px}
+}
+
+/* ---------- iPad / wide: desktop layout, safe areas ---------- */
+@media(min-width:861px){
+  .top{padding-left:max(40px,var(--safe-l));padding-right:max(40px,var(--safe-r))}
+  #tip{max-width:340px}
+}
+
+/* ---------- iPhone / narrow ---------- */
+@media(max-width:860px){
+  body{padding-bottom:calc(84px + var(--safe-b))}
+  .top{position:sticky;top:0;z-index:30;gap:12px;padding:calc(10px + var(--safe-t)) calc(12px + var(--safe-r)) 10px calc(12px + var(--safe-l))}
+  .top #lvl{flex:none;transform:scale(.8);transform-origin:left center;margin-right:-14px}
+  .hd{gap:6px}
+  .wrap{padding:14px calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));gap:12px}
+  .sidebar{display:contents}
+
+  /* menu: two swipeable rows of chips (Summary + its pages / categories) */
+  html,body{max-width:100%;overflow-x:hidden}
+  .wrap>*,.sidebar>*,nav{min-width:0;max-width:100%}
+  nav{order:0;display:flex;flex-direction:column;gap:8px;width:100%;margin:0;padding:0}
+  .navtop,.navcats{position:relative;min-width:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;margin:0 calc(-12px - var(--safe-r)) 0 calc(-12px - var(--safe-l));padding:2px calc(12px + var(--safe-r)) 4px calc(12px + var(--safe-l));scrollbar-width:none;-webkit-overflow-scrolling:touch;background:none}
+  .navtop::-webkit-scrollbar,.navcats::-webkit-scrollbar{display:none}
+  .navtop>*,.navcats>*,.navsec,.subnav{flex:none}
+  .subnav{display:flex;flex-direction:row;gap:8px;margin:0;padding:0;border:0}
+  .navsec{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;margin:0;padding:0 0 0 12px;border:0;border-left:1px solid var(--ar-line,#3a2c63)}
+  .navsec{width:auto!important;max-width:none}
+  .navsec:first-child{border-left:0;padding-left:0}
+  .navsec .sechd{width:auto;margin:0;font-size:11px;white-space:nowrap}
+  nav button,nav button.cat,.subnav button{flex:none;height:var(--tap);padding:0 16px;white-space:nowrap;border:1px solid var(--c-border);border-radius:22px;background:var(--ar-glass,rgba(30,20,60,.5));gap:8px;font-size:15px}
+  nav button.cat::before{display:none}
+  nav button.on,.subnav button.on{border-color:#8a5cff;color:#f1e9ff;background:linear-gradient(90deg,rgba(120,70,220,.35),rgba(120,70,220,.12))}
+  nav button.cat .nc{opacity:.7;font-size:13px}
+  .col{order:1;overflow:visible;height:auto;padding:0}
+  .grid{grid-template-columns:1fr}
+
+  /* task cards: name on top, buttons underneath */
+  .task{flex-wrap:wrap;gap:10px;padding:12px}
+  .tmid{flex:1 1 calc(100% - 90px);min-width:0}
+  .tact{flex:1 1 100%;justify-content:space-between}
+  .claim{flex:1;width:auto;min-width:0;height:var(--tap)}
+  .side{display:flex;flex-direction:row;gap:8px}
+  .side button{width:var(--tap);height:var(--tap)}
+  .bar.rowbar{width:100%}
+
+  /* header calendar */
+  .hd h1{padding:8px 10px;gap:8px}
+  .hd h1 .ttl{font-size:15px}
+  .hd h1 .cal{flex:1}
+  .cal-pop{position:fixed;left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));top:calc(70px + var(--safe-t));max-width:none;width:auto}
+  .cal-grid button{min-height:var(--tap)}
+
+  /* Tools: floating button, popup above it */
+  .navtools{position:fixed;right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b));left:auto;z-index:40;margin:0;padding:0;border:0;background:none;order:unset}
+  .navtools .toolbar{display:flex;justify-content:flex-end;margin:0}
+  .navtools #status{display:none}
+  .navtools #bTools{min-height:48px;padding:0 22px;border-radius:24px;box-shadow:0 6px 22px #000c,0 0 18px rgba(120,70,220,.4)}
+  .navtools .tools{position:absolute;right:0;bottom:calc(100% + 10px);left:auto;width:min(320px,calc(100vw - 28px - var(--safe-l) - var(--safe-r)));display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:12px;background:linear-gradient(160deg,#1a1030,#0b0716);border:1px solid var(--c-border);border-radius:16px;box-shadow:0 10px 40px #000,0 0 24px rgba(120,70,220,.2)}
+  .navtools .tools[hidden]{display:none}
+
+  /* tooltip: panel at the bottom */
+  #tip{left:calc(12px + var(--safe-l))!important;right:calc(12px + var(--safe-r));top:auto!important;bottom:calc(76px + var(--safe-b));width:auto;max-width:none;transform:none}
+  .toast{bottom:calc(76px + var(--safe-b));max-width:calc(100vw - 24px);text-align:center}
+
+  /* dialogs: bottom sheets */
+  dialog{width:100%;max-width:100%;max-height:92vh;max-height:92dvh;margin:auto 0 0;padding:16px calc(var(--safe-r) + 16px) calc(var(--safe-b) + 16px) calc(var(--safe-l) + 16px);overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;border-bottom:0}
+  dialog[open]{animation:sheet .22s ease-out}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  dialog::before{content:"";display:block;width:40px;height:5px;margin:-6px auto 12px;border-radius:3px;background:var(--c-border)}
+  dialog input,dialog textarea,dialog select{min-height:var(--tap)}
+  dialog .btn,dialog button{min-height:var(--tap)}
+
+  /* inventory */
+  .invgrid{grid-template-columns:repeat(auto-fill,var(--inv-slot))!important;gap:8px;padding:10px}
+
+  /* Codex table -> cards */
+  table.ctab,.ctab thead,.ctab tbody{display:block;width:100%}
+  .ctab thead{display:none}
+  .ctab tr.orow{display:grid;grid-template-columns:56px 1fr auto;gap:8px 10px;align-items:center;padding:10px;margin-bottom:10px;border:1px solid var(--c-border);border-radius:12px;background:rgba(20,12,40,.55)}
+  .ctab td{display:block;padding:0;border:0;min-width:0}
+  .ctab td:nth-child(1){grid-row:1/3;grid-column:1}
+  .ctab td:nth-child(2){grid-column:2}
+  .ctab td:nth-child(8){grid-column:3;grid-row:1}
+  .ctab td:nth-child(n+3):nth-child(-n+7){grid-column:1/-1}
+  .ctab td[data-l]{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ctab td{background:none!important}
+  .ctab td[data-l]::before{content:attr(data-l);color:var(--c-muted);font-size:13px;white-space:nowrap}
+  .ctab td.cday .cbar{flex:1;min-width:0}
+  .ctab td[data-l] select,.ctab td[data-l] input{width:50%;min-height:var(--tap)}
+  .ctab .cedit{width:var(--tap);height:var(--tap)}
+}
+@media(max-width:380px){.claim{font-size:13px;letter-spacing:.08em}}
+
+.navtools #bLoad{grid-column:1/-1}
+
+/* ===== iPhone refinements ===== */
+button.more{display:none}
+@media(max-width:860px){
+  /* header: level circle centered with the title box, XP bar across the whole width */
+  .top{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:10px;align-items:center}
+  .hd{display:contents}
+  .top #lvl{grid-column:1;grid-row:1;transform:none;margin:0;width:54px;height:54px;font-size:22px;align-self:center}
+  .hd h1{grid-column:2;grid-row:1;min-width:0}
+  #xpbar{min-width:0}
+  #xpbar{grid-column:1/-1;grid-row:2}
+
+  /* menu: Summary on its own line, its pages on a scrollable line below */
+  .navtop{flex-direction:column;align-items:flex-start;gap:8px;overflow-x:clip;overflow-y:visible;width:auto;max-width:calc(100% + 24px + var(--safe-l) + var(--safe-r))}
+  .navtop>.sumbtn{flex:none}
+  .subnav{align-self:stretch;overflow-x:auto;scrollbar-width:none;margin:0 calc(-12px - var(--safe-r)) 0 calc(-12px - var(--safe-l));padding:2px calc(12px + var(--safe-r)) 4px calc(12px + var(--safe-l))}
+  .subnav::-webkit-scrollbar{display:none}
+
+  /* task row: top = icon + title/text/bar (as before); bottom = burger on the left, Check on the right (half the box width) */
+  .task:not(.ach){display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+  .task:not(.ach)>.ico{order:1}
+  .task:not(.ach)>.tmid{order:2;flex:1 1 calc(100% - 90px);min-width:0}
+  .task:not(.ach)>.more{order:3;display:block;flex:none;width:var(--tap);height:var(--tap);min-height:0;padding:0;position:relative;border:1px solid var(--c-border);border-radius:50%;background:var(--ar-glass,rgba(30,20,60,.6))}
+  .task:not(.ach)>.tact{display:contents}
+  .task:not(.ach) .claim{order:4;flex:none;flex:1 1 0;min-width:0;margin-left:0;width:auto;height:var(--tap);padding:0 8px;font-size:14px;letter-spacing:.12em}
+  .task.done .claim.capped{width:auto;gap:12px}
+  .task:not(.ach) .side{order:5;flex:1 1 100%;display:none;flex-direction:row;justify-content:space-evenly;gap:8px;padding-top:8px;border-top:1px solid var(--c-border)}
+  .task.menu .side{display:flex}
+  .task>.more i{position:absolute;left:13px;right:13px;top:50%;height:2px;margin-top:-1px;background:#c9b8f5;border-radius:1px;box-shadow:0 -6px 0 #c9b8f5,0 6px 0 #c9b8f5}
+  .task>.more[aria-expanded=true]{border-color:#8a5cff;box-shadow:0 0 12px rgba(150,100,255,.5)}
+  .task:not(.ach) .side{grid-area:side;display:none;flex-direction:row;justify-content:space-evenly;gap:8px;padding-top:6px;border-top:1px solid var(--c-border)}
+  .task.menu .side{display:flex}
+}
+@media(max-width:860px){.navcats{width:auto;max-width:calc(100% + 24px + var(--safe-l) + var(--safe-r));flex:none}}
+
+@media(max-width:860px){.catfold>.list{border-left:0;padding-left:0;margin-left:0}}
+
+@media(max-width:860px){.catfold>.list{border-left:0;padding-left:0;margin-left:0}}
+
+.rst{display:none}
+@media(max-width:860px){.side .rst{display:inline-flex;align-items:center;justify-content:center}}
+
+
+/* ===== 5.5.0 phone refinements ===== */
+details.more{display:block}   /* "More settings" in the task dialog (was hidden by the burger-button rule) */
+.btns{flex-wrap:wrap}
+@media(max-width:860px){
+  /* Summary: full width, only opens/closes its pages */
+  .navtop{align-items:stretch;width:100%;max-width:100%;margin:0;padding:0;overflow:visible}
+  .navtop>.sumbtn{width:100%;justify-content:space-between;flex:none}
+  .navtop>.subnav{align-self:stretch}
+  /* groups: Chores / Treats / Bad Treats, equal width, one open at a time */
+  .grprow{display:flex;flex-direction:row;gap:8px;width:100%}
+  .grprow .grp{flex:1 1 0;min-width:0;height:var(--tap);padding:0 8px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--c-border);border-radius:22px;background:var(--ar-glass,rgba(30,20,60,.5));font-size:13px;letter-spacing:.04em;white-space:nowrap}
+  .grprow .grp .nc{opacity:.65;font-size:11px}
+  .grprow .grp .dd{font-size:11px;color:#a37bff}
+  .grprow .grp.on{border-color:#8a5cff;color:#f1e9ff}
+  .grprow .grp.open{border-color:#8a5cff;background:linear-gradient(90deg,rgba(120,70,220,.35),rgba(120,70,220,.12))}
+  .navcats{width:auto;max-width:calc(100% + 24px + var(--safe-l) + var(--safe-r))}
+  .task.achbox .ico.ghost{display:none}
+}
+
+/* ---------- 6.0: admin-only controls (desktop dev view, index.html?admin) ---------- */
+html:not(.admin) .admin-only{display:none!important}
+
+/* ---------- 6.1: "Count from yesterday" checkbox in the task window ---------- */
+dialog label.yday{display:flex;align-items:flex-start;gap:10px;margin:4px 0 10px;cursor:pointer;color:var(--c-text)}
+dialog label.yday input{display:inline-block;width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;flex:none;accent-color:var(--c-action)}
+dialog label.yday small{color:var(--c-muted)}
+
+/* ---------- 6.3: Inventory "Still to find" - dimmed shadows of tasks never completed ---------- */
+.missing-panel{margin-top:14px}
+.misslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.missrow{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 10px 6px 6px;border-radius:var(--radius-ctl);background:rgba(10,8,18,.55);border:1px solid rgba(120,100,170,.18)}
+.slot.missing{flex:none}
+.slot.missing .ico{border-color:color-mix(in srgb,var(--rc) 40%,#1b1b1d)}
+.slot.missing .ico>.rar{opacity:.35;filter:grayscale(1)}
+.slot.missing .ico>*:not(.rar){filter:grayscale(1) brightness(.3) contrast(1.15)}   /* "not found yet": the item lies in the dark */
+.slot.missing:hover .ico>*:not(.rar){filter:grayscale(.6) brightness(.55)}
+.missrow .mtxt{display:flex;flex-direction:column;min-width:0;flex:1}
+.missrow .mtxt b{font-weight:600;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.missrow .mtxt small{color:var(--c-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.misslist{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 6.5: bottom tab bar (phone) - Tasks / History / Inventory / Codex in one full-width floating pill ---------- */
+#tabbar{display:none}
+@media(max-width:860px){
+  nav#nav.empty{display:none}
+  #tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:0 calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l));pointer-events:none}
+  #tabbar .tabpill{pointer-events:auto;display:flex;gap:4px;padding:6px;border-radius:26px;border:1px solid rgba(138,92,255,.35);background:linear-gradient(160deg,rgba(28,18,52,.93),rgba(12,8,24,.95));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px #000d,0 0 22px rgba(120,70,220,.22)}
+  #tabbar .tab{flex:1 1 0;min-width:0;height:56px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:20px;background:transparent;color:#9d90c2;font:600 11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s,box-shadow .15s}
+  #tabbar .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar .tab.on{color:#f1e9ff;background:linear-gradient(180deg,rgba(138,92,255,.38),rgba(120,70,220,.12));box-shadow:inset 0 0 0 1px rgba(160,120,255,.55),0 0 16px rgba(138,92,255,.4)}
+  #tabbar .tab.on svg{filter:drop-shadow(0 0 6px rgba(170,130,255,.9))}
+  #tabbar .tab:active{transform:scale(.96)}
+  body{padding-bottom:calc(150px + var(--safe-b))}            /* room for the tab bar + Tools button */
+  .navtools{bottom:calc(86px + var(--safe-b))}                /* Tools button floats just above the tab bar */
+  .navtools #bTools{min-height:40px;padding:0 16px;font-size:14px}
+}
+
+/* ---------- 6.5.1: Codex header - two stat tiles, rarity buttons with info bubble, sort row ---------- */
+.codex .ctiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.codex .ctile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:var(--radius-ctl,12px);background:linear-gradient(160deg,rgba(40,26,74,.55),rgba(14,9,28,.6));border:1px solid rgba(138,92,255,.3);text-align:center}
+.codex .ctile small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c-dim)}
+.codex .ctile b{font-size:24px;line-height:1.15;color:var(--c-text)}
+.codex .ctile b.xpy{color:var(--c-xp)}
+.codex .ctile span{font-size:12px;color:var(--c-muted)}
+.codex .cgrp{margin-bottom:12px}
+.codex .cgrp .clbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.codex .cgrp .clbl small{letter-spacing:0;text-transform:none;font-size:12px}
+.codex .rbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
+.codex .rbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:4px 4px;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 70%,transparent);background:color-mix(in srgb,var(--rc) 14%,rgba(10,8,18,.6));color:var(--rc);font:600 14px/1 var(--font-body,system-ui);cursor:pointer}
+.codex .rbtn span{font-size:13px;white-space:nowrap}
+.codex .rbtn small{color:var(--c-muted);font-weight:500;font-size:12px}
+.codex .rbub>div>b{color:var(--rc)}
+.codex .rbtn.on{background:color-mix(in srgb,var(--rc) 30%,rgba(10,8,18,.6));box-shadow:0 0 0 1px var(--rc),0 0 12px color-mix(in srgb,var(--rc) 55%,transparent)}
+.codex .rbub{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--rc);background:rgba(10,8,18,.85);font-size:14px;color:var(--c-muted)}
+.codex .rbub>b{color:var(--rc)}
+.codex .rbub b.xpy{color:var(--c-xp)}
+.codex .csorts{display:flex;flex-wrap:wrap;gap:6px}
+.codex .csorts .btn{height:32px;padding:0 12px;font-size:14px}
+
+/* ---------- 6.5.2: Codex task cards - compact, quick edit in place ---------- */
+.codex .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px;margin-bottom:14px}
+.codex .ccard{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--c-border,#2c2145);border-left:3px solid var(--rc);background:linear-gradient(160deg,rgba(30,20,56,.55),rgba(12,8,22,.6))}
+.codex .ccard.open{border-color:color-mix(in srgb,var(--rc) 60%,transparent);border-left-color:var(--rc)}
+.codex .ctop{display:flex;align-items:center;gap:10px}
+.codex .ctop .cico .ico{width:42px;height:42px}
+.codex .ctop .cname{flex:1;min-width:0;width:auto;font-size:15px;line-height:1.2}
+.codex .ctop .cname .cn1{display:flex;align-items:baseline;gap:5px;min-width:0}
+.codex .ctop .cname .cn1>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.codex .ctop .cname .cstar{flex:none}
+.codex .ctop .cname small{margin-top:2px}
+.codex .cexp{flex:none;width:36px;height:36px;padding:0;font-size:14px}
+.codex .cchips{display:flex;flex-wrap:wrap;gap:6px}
+.codex .chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12px;color:var(--c-muted)}
+.codex .chip b{color:var(--c-text);font-size:13px}
+.codex .chip.rar{color:var(--rc);background:color-mix(in srgb,var(--rc) 16%,transparent);font-weight:600}
+.codex .cxp .cbar{height:8px;min-width:0;border-width:1px;border-radius:4px}
+.codex .cxpl{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;color:var(--c-muted)}
+.codex .cxpl b{color:var(--c-xp)}
+.codex .cedgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.codex .cf{min-width:0}
+.codex .cf.cfull{grid-column:1/-1}
+.codex .cf label{display:block;margin:0 0 3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-dim)}
+.codex .crseg{display:flex;gap:4px}
+.codex .crseg button{flex:1 1 0;min-width:0!important;width:auto!important;min-height:0!important;height:32px;padding:0!important;border-radius:8px;border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);background:transparent;color:var(--rc);font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer}
+.codex .crseg button.on{background:color-mix(in srgb,var(--rc) 28%,transparent);border-color:var(--rc);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent)}
+.codex .cstep{display:flex;align-items:stretch;height:36px;border:1px solid var(--line-soft,#3a2c63);border-radius:8px;overflow:hidden;background:var(--field,#0b0714)}
+.codex .cstep button{flex:none;width:36px!important;min-width:0!important;min-height:0!important;height:auto!important;border:0;border-radius:0;padding:0;background:rgba(255,255,255,.05);color:var(--c-text);font-size:18px;cursor:pointer}
+.codex .cstep button:active{background:rgba(138,92,255,.3)}
+.codex .cstep input{flex:1;min-width:0;width:auto;height:auto;min-height:0;border:0;border-radius:0;background:transparent;color:var(--c-text);text-align:center;font:600 15px system-ui,-apple-system,sans-serif;-moz-appearance:textfield}
+.codex .cstep input::-webkit-outer-spin-button,.codex .cstep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.codex .cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.codex .cfoot small{color:var(--c-dim);font-size:12px}
+.codex .cfoot .btn{height:32px;padding:0 12px;font-size:13px}
+
+/* ---------- 6.5.3: Codex category headings (sort by Category) - small label + dividing line ---------- */
+.codex .ccat{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:6px 0 0;font:600 14px var(--font-body,system-ui);letter-spacing:.06em;color:var(--c-dim)}
+.codex .ccat:first-child{margin-top:0}
+.codex .ccat::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(138,92,255,.45),rgba(138,92,255,.08))}
+
+/* ---------- 6.5.4: full-width tab bar (6.5.0 look, sitting a bit lower), Tools as text above it on the right, ↑ on the left ---------- */
+#bTools .tg{display:none}
+#toTop{display:none}
+#updBar{position:fixed;left:50%;top:calc(var(--safe-t) + 8px);transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 22px;border:1px solid #8a5cff;border-radius:22px;background:linear-gradient(160deg,#2a1858,#140c2a);color:#f1e9ff;font:600 14px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px #000c,0 0 22px rgba(138,92,255,.5);cursor:pointer;animation:updIn .35s ease-out}
+#updBar span{font-weight:500;font-size:12px;color:#c9b8ff}
+@keyframes updIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:860px){
+  :root{--bar-b:max(6px,calc(var(--safe-b) - 10px));--bar-h:70px;--above:calc(var(--bar-b) + var(--bar-h) + 10px)}
+  #tabbar{bottom:var(--bar-b);padding-bottom:0}
+  .navtools{bottom:var(--above)}
+  .navtools #bTools{min-height:40px;padding:0 16px;font-size:14px}
+  #toTop{display:flex;position:fixed;z-index:46;left:calc(14px + var(--safe-l));bottom:var(--above);width:40px;height:40px;min-height:0;padding:0;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(138,92,255,.35);background:linear-gradient(160deg,rgba(28,18,52,.93),rgba(12,8,24,.95));color:#c9bde6;box-shadow:0 8px 24px #000c;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #toTop.show{opacity:1;pointer-events:auto;transform:none}
+  #toTop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #toTop:active{transform:scale(.94)}
+  #tip{bottom:calc(var(--above) + 50px)}
+  body{padding-bottom:calc(var(--above) + 60px)}
+}
+
+/* 6.5.4: echo layer sits on the page (not the screen) so it scrolls with its card */
+.echo{position:absolute!important;left:0;top:0;right:auto;bottom:auto;width:100%;overflow:hidden}
+
+/* 6.5.4: Tools menu full width (reaches over the ↑ button); main actions full width and double height */
+@media(max-width:860px){
+  .navtools .tools{width:calc(100vw - 28px - var(--safe-l) - var(--safe-r))}
+  .navtools .tools #bNew,.navtools .tools #bOpen,.navtools .tools #bSendAll,.navtools .tools #bSendNas{grid-column:1/-1;min-height:64px;height:auto;font-size:16px}
+}
+
+/* ---------- 6.5.5: phone - header scrolls away, only the XP bar stays pinned at the top ---------- */
+#xpstick{display:none}
+@media(max-width:860px){
+  .top{position:relative!important;top:auto;border-bottom:0;padding-bottom:6px}
+  html,body{overflow-x:clip}   /* 'hidden' turned body into its own scroll box, which broke sticky elements */
+  #xpstick{display:block;position:sticky;top:var(--safe-t);z-index:35;padding:4px calc(12px + var(--safe-r)) 8px calc(12px + var(--safe-l));border-bottom:1px solid var(--ar-line,#2c2145);transition:background .2s,box-shadow .2s}
+  #xpstick::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--safe-t) + 1px);background:transparent;pointer-events:none;transition:background .2s}
+  #xpstick.stuck::before{background:rgb(9,6,18)}   /* fills the notch area once stuck */
+  #xpstick.stuck{background:rgba(9,6,18,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 20px #000a;border-bottom-color:rgba(138,92,255,.35)}
+  #xpstick #xpbar{grid-column:auto;grid-row:auto;width:100%}
+}
+
+/* ---------- 6.6.0: Tools lives in the Codex tab (gear next to the book; tap Codex again to open / close) - no floating Tools button on the phone ---------- */
+#tabbar .tab .ticons{display:flex;align-items:center;justify-content:center;gap:3px}
+#tabbar .tab .gear{width:17px!important;height:17px!important;opacity:.85;transition:transform .35s ease,opacity .2s}
+#tabbar .tab.toolsopen .gear{transform:rotate(90deg);opacity:1;filter:drop-shadow(0 0 6px rgba(190,150,255,.95))}
+@media(max-width:860px){
+  .navtools #bTools{display:none!important}
+  .navtools{bottom:calc(var(--bar-b) + var(--bar-h))}
+}
+
+/* 6.7.1: pinned XP bar (header scrolled away) shows only the bar, no numbers */
+@media(max-width:860px){
+  #xpstick .xpbar b{transition:opacity .2s}
+  #xpstick.stuck .xpbar b{opacity:0}
+}
+
+/* 6.7.1 (2nd build): an open calendar always sits above everything - the pinned XP bar, the tab bar and the cards */
+.top:has(.cal-pop){z-index:70!important}
+.cal-pop{z-index:71}
+
+/* ---------- 6.7.2: 4th tab = Settings (gear) everywhere; while Tools is open it shows Codex (book) ---------- */
+#tabbar .settab .i-cdx,#tabbar .settab .l-cdx{display:none}
+#tabbar .settab.toolsopen .i-set,#tabbar .settab.toolsopen .l-set{display:none}
+#tabbar .settab.toolsopen .i-cdx{display:block}
+#tabbar .settab.toolsopen .l-cdx{display:inline}
+#tabbar .settab.toolsopen{color:#f1e9ff;box-shadow:inset 0 0 0 1px rgba(160,120,255,.55),0 0 16px rgba(138,92,255,.4)}
+#tabbar .settab.toolsopen svg{animation:tabSwap .25s ease-out}
+@keyframes tabSwap{from{opacity:0;transform:rotate(-60deg) scale(.7)}to{opacity:1;transform:none}}

@@ -1,0 +1,312 @@
+/* =====================================================================
+   PROGRESSION SYSTEM – ARCANE SIGIL THEME  (override layer)
+
+   HOW TO USE
+   Add ONE line in progression_v5.html, directly BELOW the style_v3.css line:
+       <link rel="stylesheet" href="arcane.css">
+   To go back to the old look: delete or comment out that line.
+   style_v3.css is never touched.
+
+   No HTML or JS changes needed. It hooks into what the app already renders:
+     .claim                    Check button (sigil drawn with ::before)
+     .claim.bonus              "Bonus check" state
+     .task.done .claim:disabled  finished task -> lit "bound" state
+     .claim:disabled           "Not yet" (future day) -> dimmed
+     nav button.cat / .on      category tabs
+     .side button              star / undo / edit
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap");
+
+/* ---------- 1) RE-COLOR THE BASE VARIABLES ---------- */
+:root{
+  --c-bg:#07050d;
+  --c-panel:#160f2a;
+  --c-text:#f1eaff;
+  --c-muted:#a99bd4;
+  --c-dim:#8d80b8;
+  --c-border:#3a2c63;
+  --c-progress:#8a4dff;
+  --c-done:#7b3fe4;
+  --c-action:#5b3bb0;
+  --c-check:#5b3bb0;
+  --c-star:#e7c6ff;
+
+  --gloss:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 55%);
+  --gloss-xp:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0) 60%);
+
+  --radius-box:16px;
+  --radius-ctl:10px;
+  --radius-bar:999px;
+
+  /* Arcane-only tokens */
+  --ar-edge:linear-gradient(120deg,#5b2bd6,#d27bff 45%,#47c6ff);
+  --ar-glass:linear-gradient(160deg,rgba(40,26,72,.6),rgba(12,8,24,.9));
+  --ar-line:#2c2150;
+  --ar-glow:rgba(160,90,255,.35);
+  --ar-fill:linear-gradient(90deg,#4a1fa8,#a764ff 75%,#e6d0ff);
+  --ar-fill-done:linear-gradient(90deg,#7b3fe4,#d9b8ff 60%,#9fe6ff);
+  --font-arcane:"Cormorant Garamond",Georgia,serif;
+}
+
+/* ---------- 2) PAGE + HEADER ---------- */
+body{background:radial-gradient(ellipse 90% 60% at 80% 0%,#1d1238,transparent 60%),var(--c-bg) fixed}
+.top{background:linear-gradient(180deg,rgba(40,26,72,.45),rgba(7,5,13,0));border-bottom:1px solid var(--ar-line);box-shadow:none}
+.lvl{background:radial-gradient(circle,#1c1233,#0a0716 70%);border:2px solid #8a5cff;box-shadow:0 0 0 5px #120c22,0 0 0 6px var(--c-border),0 0 26px rgba(160,100,255,.45);text-shadow:0 0 12px rgba(200,150,255,.8);font-family:Marcellus,serif}
+.hd h1{background:var(--ar-glass);border:1px solid var(--ar-line);border-radius:14px;box-shadow:inset 0 1px 0 rgba(200,170,255,.08);font-family:Marcellus,serif;letter-spacing:.08em;padding:14px 20px}
+
+/* XP bar */
+.xpbar{border:1px solid var(--ar-line);background:#0a0716;box-shadow:inset 0 2px 6px #000}
+.xpbar i{background-color:transparent;background-image:var(--gloss-xp),var(--ar-fill);box-shadow:0 0 16px rgba(170,110,255,.8);border-radius:var(--radius-bar)}
+.xpbar u{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 1px),rgba(30,22,56,.9) calc(5% - 1px),rgba(30,22,56,.9) 5%)}
+.xpbar b{font-family:Marcellus,serif;font-weight:400;letter-spacing:.1em;text-shadow:0 0 4px #000}
+
+/* ---------- 3) LEFT NAVIGATION ---------- */
+nav button{background:var(--ar-glass);border:1px solid var(--ar-line);border-radius:12px;box-shadow:none;font-family:Marcellus,serif;letter-spacing:.06em}
+nav button:hover{border-color:#5b44a0}
+nav button.on{border-color:#4a3590;background:linear-gradient(90deg,rgba(120,70,220,.25),rgba(120,70,220,.05));box-shadow:0 0 14px rgba(140,90,255,.2)}
+nav button.sumbtn .dd{color:#a37bff}
+
+.subnav{border-left:1px solid var(--c-border)}
+.subnav button{font:600 19px var(--font-arcane);letter-spacing:0;background:transparent;border:1px solid transparent;color:var(--c-muted);text-shadow:none}
+.subnav button:hover{background:rgba(120,70,220,.08);color:#e2d6ff}
+.subnav button.on{color:var(--c-text);border-color:#4a3590;background:linear-gradient(90deg,rgba(120,70,220,.22),rgba(120,70,220,.04))}
+
+.navsec{border-top:1px solid var(--ar-line)}
+.sechd{font:400 12px Marcellus,serif;letter-spacing:.35em;text-transform:uppercase;color:var(--c-dim)}
+
+/* category tabs: diamond marker + underline instead of boxes */
+nav button.cat{position:relative;height:44px;padding:0 14px 0 30px;background:transparent;border:none;border-bottom:1px solid #241a3d;border-radius:0;color:#9c90bd;font:400 15px Marcellus,serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:none;transition:color .2s,background .2s}
+nav button.cat::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;transform:translateY(-50%) rotate(45deg);border:1px solid #5b4a8a;transition:all .2s}
+nav button.cat .nc{font:400 15px Marcellus,serif;color:inherit;letter-spacing:.05em}
+nav button.cat:hover{color:#e2d6ff;border-bottom-color:#3a2c63}
+nav button.cat.on{color:#f1e9ff;border-bottom-color:#8a5cff;background:linear-gradient(90deg,rgba(120,70,220,.18),transparent);text-shadow:0 0 12px rgba(180,120,255,.7);box-shadow:none}
+nav button.cat.on::before{background:#c79bff;border-color:#c79bff;box-shadow:0 0 10px #b07cff}
+
+/* ---------- 4) PANELS + TASK BOXES ---------- */
+.panel{background:var(--ar-glass);border:1px solid var(--ar-line);box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden}
+.panel h2{background:transparent;border-bottom:1px solid var(--ar-line);font-size:22px;letter-spacing:.1em;text-shadow:0 0 14px rgba(170,110,255,.45);padding:14px 0}
+h3{letter-spacing:.06em;color:#e2ccff;text-shadow:none}
+
+.task{background:var(--ar-glass);border:1px solid var(--ar-line);box-shadow:inset 0 1px 0 rgba(200,170,255,.08),0 10px 30px rgba(0,0,0,.45);padding:14px 16px 14px 14px}
+.panel .list .task{box-shadow:inset 0 1px 0 rgba(200,170,255,.08)}
+.panel .task.ach:not(.done){background:rgba(10,7,22,.6);border-color:var(--ar-line)}
+.panel .task.ach{box-shadow:none}
+.task.done{border-width:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 18px color-mix(in srgb,var(--rc) 22%,transparent)}
+
+.nm{font:600 23px var(--font-arcane);color:#f1eaff;text-shadow:none}
+.sub{font:italic 500 17px var(--font-arcane);color:var(--c-dim)}
+.sub .bn{font-style:normal}
+
+.ico{background:radial-gradient(circle,#2b1c52,#0a0716);box-shadow:0 0 14px rgba(140,90,255,.25),inset 0 0 12px #000}
+
+.cathead{background:var(--ar-glass);border:1px solid var(--ar-line);box-shadow:none}
+.cathead:hover,.catfold.open>.cathead{border-color:#5b44a0}
+.cathead .cn{font-family:Marcellus,serif;letter-spacing:.06em;text-shadow:none}
+.catfold>.list{border-left:1px solid var(--c-border)}
+
+/* ---------- 5) PROGRESS BARS ---------- */
+.bar{height:18px;background:#0a0716;border:1px solid var(--ar-line);box-shadow:inset 0 2px 5px #000}
+.bar.rowbar{height:16px}
+.bar.big{height:22px}
+.bar i{background-color:transparent;background-image:var(--gloss),var(--ar-fill);border-radius:var(--radius-bar);box-shadow:0 0 14px rgba(170,110,255,.8);transition:width .4s}
+.bar.gold i,.done .bar i{background-image:var(--gloss),var(--ar-fill-done);box-shadow:0 0 16px rgba(200,160,255,.85)}
+.task.done.badtask .bar i{background-image:var(--gloss),linear-gradient(90deg,#5e1010,#d63a3a);box-shadow:0 0 14px rgba(214,58,58,.6)}
+.bar b{font:400 12px Marcellus,serif;letter-spacing:.1em;text-shadow:0 0 4px #000,0 0 2px #000}
+.bar.big b{font-size:13px}
+.bar b .l{font-size:15px}
+
+/* ---------- 6) THE CHECK BUTTON ---------- */
+.claim{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:160px;height:48px;padding:0 14px;border:1px solid transparent;border-radius:24px;font:400 15px Marcellus,serif;letter-spacing:.16em;text-transform:uppercase;color:#e9dcff;text-shadow:none;filter:none;background:linear-gradient(180deg,#1c1233,#0f0a1e) padding-box,var(--ar-edge) border-box;box-shadow:0 0 0 4px rgba(120,70,220,.08),0 0 18px var(--ar-glow),inset 0 0 14px rgba(140,90,255,.25);transition:color .25s,box-shadow .25s,transform .1s}
+.claim::before{content:"";flex:none;width:10px;height:10px;border:1.5px solid currentColor;transform:rotate(45deg);background:radial-gradient(circle,currentColor 0 1.5px,transparent 2px);transition:transform .6s}
+.claim:hover:not(:disabled){filter:none;color:#fff;box-shadow:0 0 0 6px rgba(140,80,255,.12),0 0 32px rgba(190,110,255,.55),inset 0 0 22px rgba(190,120,255,.45)}
+.claim:hover:not(:disabled)::before{transform:rotate(225deg)}
+.claim:active:not(:disabled){transform:scale(.97)}
+
+/* bonus check: same pill, cooler cyan edge */
+.claim.bonus{background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#8fe0ff) 16%,#0a0716),#0a0716) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--rc,#8fe0ff),black 30%),color-mix(in srgb,var(--rc,#8fe0ff),white 40%) 50%,var(--rc,#8fe0ff)) border-box;color:color-mix(in srgb,var(--rc,#8fe0ff),white 55%);box-shadow:0 0 0 4px color-mix(in srgb,var(--rc,#8fe0ff) 10%,transparent),0 0 18px color-mix(in srgb,var(--rc,#8fe0ff) 35%,transparent),inset 0 0 14px color-mix(in srgb,var(--rc,#8fe0ff) 25%,transparent)}   /* bonus check + done label: colored by the task's rarity (--rc) */
+.task.done .claim.bonus:hover:not(:disabled){color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--rc) 14%,transparent),0 0 32px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 0 22px color-mix(in srgb,var(--rc) 45%,transparent)}
+
+/* any disabled state (future day): dim */
+.claim:disabled{cursor:default;color:#6f6694;background:linear-gradient(180deg,#120d20,#0c0816) padding-box,linear-gradient(120deg,#2a2148,#2a2148) border-box;box-shadow:none}
+
+/* finished task: the sigil is "bound" and the button lights up */
+.task.done .claim:disabled{color:color-mix(in srgb,var(--rc),black 88%);font-weight:400;background:linear-gradient(120deg,color-mix(in srgb,var(--rc),white 35%),var(--rc) 55%,color-mix(in srgb,var(--rc),black 15%)) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--rc),white 35%),var(--rc)) border-box;box-shadow:0 0 24px color-mix(in srgb,var(--rc) 55%,transparent)}
+.task.done .claim:disabled::before{background:currentColor}
+/* finished bad treat: lit, but in red */
+.task.done.badtask .claim:disabled{color:#fff;background:linear-gradient(120deg,#7a1a1a,#d63a3a) padding-box,linear-gradient(120deg,#d63a3a,#ff8a7a) border-box;box-shadow:0 0 20px rgba(214,58,58,.45)}
+
+/* ---------- 7) TOOL BUTTONS (star / undo / edit) ---------- */
+.side{gap:6px}
+.side button{width:30px;height:30px;border-radius:50%;border:1px solid var(--c-border);background:radial-gradient(circle at 35% 30%,#2a1d4a,#0e0a1c);box-shadow:none;color:#9c8fcf;font-size:14px;line-height:1}
+.side button:hover:not(:disabled){filter:none;color:#fff;border-color:#a37bff;box-shadow:0 0 12px rgba(170,110,255,.5)}
+.side button:disabled{opacity:.35;border-color:#2a2148}
+.side button.star.on{color:var(--c-star);text-shadow:0 0 8px rgba(215,170,255,.8)}
+
+/* ---------- 8) GENERAL BUTTONS, DATE BAR, POPUPS ---------- */
+.btn,.navbtn,.cal-grid button{background:var(--ar-glass);border:1px solid var(--c-border);box-shadow:none;color:#c9b8f5}
+.btn{border-radius:18px}
+.btn:hover,.navbtn:hover{filter:none;color:#fff;border-color:#a37bff;box-shadow:0 0 12px rgba(170,110,255,.4)}
+.btn.primary{background:linear-gradient(180deg,#1c1233,#0f0a1e) padding-box,var(--ar-edge) border-box;border:1px solid transparent;box-shadow:0 0 14px var(--ar-glow);text-shadow:none}
+.btn.danger{color:var(--c-danger)}
+.datepill{background:var(--ar-glass);border:1px solid var(--ar-line);border-radius:20px;box-shadow:none;font-family:Marcellus,serif;letter-spacing:.06em}
+.datepill:hover{border-color:#a37bff}
+.cal-pop,dialog,.checkin{background:linear-gradient(160deg,#1a1030,#0b0716);border:1px solid var(--c-border);box-shadow:0 10px 40px #000,0 0 24px rgba(120,70,220,.15)}
+dialog::backdrop{background:rgba(5,3,12,.7)}
+.toast,#tip{background:rgba(14,9,28,.92);border:1px solid var(--c-border);box-shadow:0 0 18px rgba(120,70,220,.25)}
+
+.tipxp .xptot{opacity:.75;white-space:nowrap}
+
+/* ===== SCROLLBARS: minimal, almost hidden (thin violet line that lights up on hover) ===== */
+*{scrollbar-gutter:auto}
+*::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(150,110,240,.16);border-radius:6px;border:0}
+*:hover::-webkit-scrollbar-thumb{background:rgba(150,110,240,.34)}
+*::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:rgba(180,140,255,.7)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(150,110,240,.3) transparent}}   /* Firefox */
+
+/* the space for the scrollbar is always reserved, so nothing shifts or resizes when a scrollbar appears */
+.col,dialog,textarea,select{scrollbar-gutter:stable}
+@media(min-width:861px){
+  .col{padding-right:10px;margin-right:-4px}
+}
+
+/* ===== LEFT AREA: layers (back to front): categories (z 1, scroll without a visible bar) / Summary + its drop-down (z 2, fixed on top) / Tools (z 3, popup frame over everything). Negative z-values are avoided on purpose: they made the categories unclickable. ===== */
+@media(min-width:861px){
+  .sidebar{position:relative;isolation:isolate}
+  nav{overflow:hidden;padding-right:0;gap:0}
+  .navtop{flex:none;position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;padding-bottom:16px;background:linear-gradient(var(--c-bg) 82%,transparent)}
+  .navcats{flex:1;min-height:0;position:relative;z-index:1;overflow-y:auto;padding-bottom:64px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none}
+  .navcats::-webkit-scrollbar{display:none;width:0;height:0}
+  .navtools{position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:22px 0 0;border:0;background:linear-gradient(transparent,var(--c-bg) 55%)}
+  .navtools .toolbar{position:relative;z-index:1}
+  .navtools .tools{position:absolute;left:0;right:0;bottom:100%;margin:0 0 8px;padding:10px;background:linear-gradient(160deg,#1a1030,#0b0716);border:1px solid var(--c-border);border-radius:14px;box-shadow:0 10px 40px #000,0 0 24px rgba(120,70,220,.18)}
+}
+@media(max-width:860px){.navtop,.navcats{display:contents}}
+@media(min-width:861px){.navtools{pointer-events:none}.navtools .toolbar>*,.navtools .tools{pointer-events:auto}}   /* the fade behind the Tools button doesn't block clicks on categories */
+
+/* ===== task progress bars: fill in the task's rarity color (the XP bar in the header keeps the violet scheme) ===== */
+.task .bar i,.task.done .bar i{background-image:var(--gloss),linear-gradient(90deg,color-mix(in srgb,var(--rc),black 55%),color-mix(in srgb,var(--rc),black 10%) 70%,color-mix(in srgb,var(--rc),white 22%));box-shadow:0 0 14px color-mix(in srgb,var(--rc) 70%,transparent)}
+.task.badtask{--rc:var(--c-bad)}
+.task .bar{border-color:color-mix(in srgb,var(--rc) 40%,#1a1230)}
+
+/* ===== completion flash: the last check of a task. The row keeps its place (hidden) while a copy of it floats above the whole page (not clipped by the list or the scroll area): rarity glow, grows, fades out. Then the list closes the gap. ===== */
+.task.completing{visibility:hidden}
+.task-ghost{position:fixed;z-index:9999;margin:0;box-sizing:border-box;pointer-events:none;background-color:#0d0820;transform-origin:center;animation:taskDone 1.25s cubic-bezier(.2,.7,.2,1) both}
+.task-ghost::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 140% at 50% 50%,color-mix(in srgb,var(--rc) 55%,transparent),color-mix(in srgb,var(--rc) 22%,transparent) 55%,transparent 80%);box-shadow:inset 0 0 28px color-mix(in srgb,var(--rc) 70%,transparent);animation:taskGlow 1.25s ease-out both}
+@keyframes taskDone{
+  0%{transform:scale(1);opacity:1}
+  22%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px #000b}
+  62%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px #000b}
+  100%{transform:scale(calc(1 + .09*var(--k,1)),1.09);opacity:0;box-shadow:0 0 0 2px var(--rc),0 0 70px color-mix(in srgb,var(--rc) 0%,transparent)}}
+@keyframes taskGlow{0%{opacity:0}20%{opacity:1}62%{opacity:.9}100%{opacity:0}}
+@media(min-width:861px){.col{padding-left:14px;margin-left:-14px}}   /* room for the 5% growth of a completing task at the left edge */
+
+/* ===== finished task: dark base with the rarity glow (like Check / Bonus check), no text; one centered diamond per rarity step (common 1 ... legendary 5) ===== */
+.task.done .claim.capped{cursor:pointer;color:color-mix(in srgb,var(--rc),white 45%);gap:13px;padding:0;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,#0a0716),#0a0716) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--rc),black 30%),color-mix(in srgb,var(--rc),white 40%) 50%,var(--rc)) border-box;box-shadow:0 0 0 4px color-mix(in srgb,var(--rc) 10%,transparent),0 0 20px color-mix(in srgb,var(--rc) 40%,transparent),inset 0 0 14px color-mix(in srgb,var(--rc) 28%,transparent)}
+.claim.capped::before{display:none}
+.claim .dm{flex:none;width:9px;height:9px;transform:rotate(45deg);background:currentColor;border:1px solid color-mix(in srgb,currentColor,white 30%);box-shadow:0 0 8px color-mix(in srgb,currentColor 75%,transparent)}
+/* the icon on its way into the Inventory */
+.flyico{position:fixed;z-index:10000;margin:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;pointer-events:none;border:2px solid var(--rc);border-radius:6px;overflow:hidden;background:#0a0716;box-shadow:0 0 22px color-mix(in srgb,var(--rc) 80%,transparent);will-change:transform}
+.flyico>img:not(.rar){width:100%;height:100%;object-fit:cover}
+.flyico>img.rar{position:absolute;inset:0;width:100%;height:100%}
+.invpulse{animation:invPulse .65s ease-out}
+@keyframes invPulse{0%{transform:scale(1)}30%{transform:scale(1.08);box-shadow:0 0 0 2px #c79bff,0 0 30px rgba(190,120,255,.9)}100%{transform:scale(1)}}
+
+/* ===== XP bar: sliding fill + glowing outline (same light recipe as the Achieved Goals box) ===== */
+#xpbar{position:relative}
+.xpbar i{transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.xpglow{position:absolute;inset:-1px;border-radius:var(--radius-bar,10px);pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;
+  --pale:color-mix(in srgb,#b07cff 60%,white);
+  background:radial-gradient(120% 220% at 50% 50%,transparent 55%,rgba(150,90,255,.16));
+  box-shadow:inset 0 0 0 1px var(--pale),inset 0 0 14px color-mix(in srgb,var(--pale) 45%,transparent),inset 0 0 36px rgba(150,90,255,.22),0 0 4px var(--pale),0 0 14px rgba(160,100,255,.75),0 0 34px rgba(140,80,255,.4);
+  transition:opacity .25s cubic-bezier(.45,0,.55,1)}
+.xpglow.on{opacity:1}
+.xpglow.dying{opacity:0;transition:opacity 1.7s cubic-bezier(.3,0,.7,1)}
+@media(prefers-reduced-motion:reduce){.xpbar i{transition:none}}
+
+/* Tools menu: wide Open CSV + name of the opened files */
+.navtools #bOpen,.navtools #csvName{grid-column:1/-1}
+#csvName{margin:-2px 0 2px;font:400 12px/1.4 Marcellus,serif;letter-spacing:.04em;color:var(--c-muted);text-align:center;word-break:break-all}
+#csvName b{font-weight:400;color:#cdbdf5}
+.hd h1 .navbtn{font-size:18px}
+
+/* the gap of a finished task closes smoothly; the row in the "reached" place grows in at the same time */
+.task.collapsing{visibility:hidden;overflow:hidden;pointer-events:none;animation:taskCollapse .5s cubic-bezier(.4,0,.2,1) both}
+@keyframes taskCollapse{from{max-height:var(--h,400px);margin-bottom:0}to{max-height:0;margin-bottom:calc(var(--g,10px)*-1);padding-top:0;padding-bottom:0;border-top-width:0;border-bottom-width:0}}
+.task.arriving{overflow:hidden;animation:taskArrive .5s cubic-bezier(.4,0,.2,1) both}
+@keyframes taskArrive{from{max-height:0;opacity:0;margin-bottom:calc(var(--g,10px)*-1);padding-top:0;padding-bottom:0;border-top-width:0;border-bottom-width:0}to{max-height:var(--h,400px);opacity:1;margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){.task.collapsing,.task.arriving{animation:none}}
+
+/* the icon of the floating copy stays a perfect square: it counter-scales the box and grows uniformly from its left-centre */
+.task-ghost>.ico{transform-origin:0 50%;animation:icoKeep 1.25s cubic-bezier(.2,.7,.2,1) both}
+@keyframes icoKeep{
+  0%{transform:scale(1,1)}
+  22%,62%{transform:scale(calc(1.12 / (1 + .07*var(--k,1))),calc(1.12 / 1.07))}
+  100%{transform:scale(calc(1.12 / (1 + .09*var(--k,1))),calc(1.12 / 1.09))}}
+@media(prefers-reduced-motion:reduce){.task-ghost>.ico{animation:none}}
+
+/* replay of a finished task (tap the diamond button): pop up with glow, then settle back into place */
+.task-ghost.replay{animation:taskReplay 1.1s cubic-bezier(.2,.7,.2,1) both}
+.task-ghost.replay::after{animation:taskGlow 1.1s ease-out both}
+@keyframes taskReplay{
+  0%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 transparent}
+  22%,55%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px #000b}
+  90%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 transparent}
+  100%{transform:scale(1);opacity:0;box-shadow:0 0 0 0 transparent}}
+.task-ghost.replay>.ico{animation:icoKeepR 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes icoKeepR{
+  0%,100%{transform:scale(1,1)}
+  22%,55%{transform:scale(calc(1.12 / (1 + .07*var(--k,1))),calc(1.12 / 1.07))}}
+.task-ghost.replay .claim .dm{animation:dmPop .5s ease-out both}
+.task-ghost.replay .claim .dm:nth-child(2){animation-delay:.08s}.task-ghost.replay .claim .dm:nth-child(3){animation-delay:.16s}
+.task-ghost.replay .claim .dm:nth-child(4){animation-delay:.24s}.task-ghost.replay .claim .dm:nth-child(5){animation-delay:.32s}
+@keyframes dmPop{0%{transform:rotate(45deg) scale(1)}40%{transform:rotate(45deg) scale(1.9);box-shadow:0 0 18px currentColor,0 0 34px currentColor}100%{transform:rotate(45deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.task-ghost.replay>.ico{animation:none}}
+
+/* ===== DESKTOP ONLY (do NOT port to the mobile version): hover pill with a "+" (duplicate task) to the left of the edit pencil,
+   in the Tasks table AND in every task box. The "+" is drawn with two bars (like the CSS arrows), so it is exactly centered in the circle. ===== */
+@media(min-width:861px){
+  .cpill{position:relative;height:28px}
+  .ctab .cpill{width:68px;margin-left:auto}
+  .side .cpill{width:30px;height:30px;z-index:3}
+  .cpill .pillbg{position:absolute;right:-3px;top:-3px;bottom:-3px;width:36px;border-radius:99px;background:color-mix(in srgb,var(--field,#0e0a1c),white 6%);box-shadow:0 0 0 1px var(--line-soft,#3a2d66),0 0 12px color-mix(in srgb,#9a6bff 35%,transparent);opacity:0;pointer-events:none;transition:width .22s cubic-bezier(.2,.7,.2,1),opacity .18s}
+  .cpill:hover .pillbg,.cpill:focus-within .pillbg{width:71px;opacity:1;pointer-events:auto}
+  .cpill>button:not(.cdup){position:absolute;right:0;top:0;z-index:1}
+  .cpill .cdup{position:absolute;right:36px;top:0;z-index:1;width:28px;height:100%;padding:0;border-radius:99px;opacity:0;transform:translateX(8px);pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.2,.7,.2,1)}
+  .side .cpill .cdup{height:30px;width:30px;right:34px}
+  .cpill:hover .cdup,.cpill:focus-within .cdup{opacity:1;transform:none;pointer-events:auto}
+  .cpill .cdup::before,.cpill .cdup::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:1px}
+  .cpill .cdup::before{width:11px;height:2px;margin:-1px 0 0 -5.5px}
+  .cpill .cdup::after{width:2px;height:11px;margin:-5.5px 0 0 -1px}
+}
+@media(max-width:860px){.cpill .pillbg,.cpill .cdup{display:none}}   /* the mobile version has no such pill */
+
+/* 8th replay: full-screen echo of nested rarity-colored rectangles (behind the floating task copy, never blocks clicks) */
+.echo{position:fixed;inset:0;z-index:9990;pointer-events:none}
+.echo>i{position:absolute;display:block;box-sizing:border-box;will-change:left,top,width,height}
+
+/* DESKTOP ONLY: wide 'Save both CSVs' button in the Tools menu */
+.navtools .tools #bSaveBoth{grid-column:1/-1}
+
+/* DESKTOP: Tools button spans the full sidebar width at the very bottom; the status "print area" sits above it and fades after 10 s */
+@media(min-width:861px){
+  .navtools .toolbar{display:flex;flex-direction:column;align-items:stretch}
+  .navtools .toolbar #bTools{width:100%;order:2}
+  .navtools .toolbar #status{order:1;margin:0 0 6px;text-align:left;font-size:12px;line-height:1.35;color:var(--c-muted);opacity:0;transition:opacity 1.1s ease;overflow-wrap:anywhere}
+  .navtools .toolbar #status.show{opacity:1}
+  .navtools .toolbar #status:empty{display:none}
+}
+
+/* version tag at the end of the Tools menu */
+#verTag{grid-column:1/-1;text-align:center;font-size:11px;color:var(--c-muted);opacity:.7;letter-spacing:.04em}
+
+/* bad treats: extra checks after completion are "slips", shown in red (not the green bonus colour) */
+.task.badtask .sub .bn,.badbox .sub .bn{color:var(--c-bad)}
+/* Legacy graph: second line = bad treats completed (masked: grey on 0-days, red from 1 up) */
+:root{--lg-bad:#e04848;--lg-bad0:color-mix(in srgb,var(--rar-common),black 45%)}
+.lg-bline{fill:none;stroke:url(#lgbad);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.lg-bdot{fill:var(--lg-bad0);stroke:#000;stroke-width:1.5}
+.lg-bdot.hit{fill:var(--lg-bad)}
+.lg-bval{fill:var(--lg-bad);font:700 13px var(--font-body);paint-order:stroke;stroke:#000;stroke-width:3px}

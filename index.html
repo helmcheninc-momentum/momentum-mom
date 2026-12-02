@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Progression"><meta name="theme-color" content="#07050d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/app.png">
+<title>Progression System</title>
+<script src="version.js"></script>
+<script src="hooks.js"></script>   <!-- 6.7.0: hook + module system (see hooks.js) -->
+<script>/* ADMIN = the desktop dev view (dev.html loads this page as index.html?admin). Everything admin-only checks this one flag. */
+const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentElement.classList.add('admin');</script>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style_v3.css">
+<link rel="stylesheet" href="arcane.css">
+<link rel="stylesheet" href="style_mobile.css">
+</head>
+<body>
+<header class="top">
+  <div class="lvl" id="lvl">1</div>
+  <div class="hd"><h1><span class="ttl">Momentum</span><span class="cal" id="cal"></span></h1><div id="xpbar"></div></div>
+</header>
+<div id="xpstick"></div>   <!-- 6.5.5: phone - the XP bar moves in here and stays pinned at the top while the header scrolls away -->
+<div class="wrap">
+  <aside class="sidebar">
+    <nav id="nav"></nav>
+    <div class="navtools">
+      <div class="toolbar"><button class="btn" id="bTools" aria-expanded="false"><span>Tools<span class="ta"> ▸</span></span></button><span id="status"></span></div>
+      <input type="file" id="file" multiple style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+      <input type="file" id="setupFile" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+      <div class="tools" id="toolsBox" hidden>
+        <button class="btn primary" id="bNew">+ New task</button>
+        <button class="btn" id="bOpen" title="Pick tasks.csv, days.csv or both (Ctrl-click)">Open CSV</button>
+        <button class="btn" id="bLoad" title="Load tasks.csv and days.csv from this app folder (copy them there with the Files app first)">Load CSVs from app folder</button>
+        <button class="btn primary" id="bSendAll" title="Shares tasks.csv + the days log together in one go - choose Save to Files, then the Drive folder CSV STORAGE">⇪ Send update (tasks + days)</button>
+        <button class="btn primary" id="bSendNas" title="Home Wi-Fi only: uploads tasks.csv + the days log straight to the NAS (no Drive, no share sheet)">⇪ Send to NAS (home Wi-Fi)</button>
+        <button class="btn" id="bSave">Save tasks CSV as…</button>
+        <button class="btn" id="bSaveD">Save days CSV as…</button>
+        <button class="btn" id="bExportSetup" title="Saves everything this app keeps (tasks, days, settings, XP scaling, sound, menu state) as one .json">Export setup</button>
+        <button class="btn" id="bImportSetup" title="Loads a setup .json (e.g. exported from 5.4.1) and replaces everything in this app">Import setup</button>
+        <button class="btn" id="bSettings" title="Daily goal target and other settings">Settings</button>
+        <button class="btn" id="bScale" title="Change how much XP each level needs">XP scaling</button>
+        <button class="btn danger" id="bResetDay" title="Set all checks of the displayed day back to zero">Reset this day</button>
+        <button class="btn danger" id="bReset" title="Delete all day records and set progress back to zero">Reset progress</button>
+        <div id="csvName"></div>   <!-- 6.5.4: last opened files, below all buttons, above the version -->
+        <div id="verTag" title="App version - see CHANGELOG.md"></div>
+        
+      </div>
+    </div>
+  </aside>
+  <div class="col">
+    <main id="main"></main>
+    <div id="tabbar" role="navigation" aria-label="Main sections"></div>
+    <button id="toTop" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5L12 5l6.5 6.5"/></svg></button>   <!-- 6.5.4: phone, left of the tab bar -->   <!-- 6.5: phone bottom tab bar (Tasks / History / Inventory / Codex), filled by render() -->
+  </div>
+</div>
+<div id="tip"></div>
+<input type="file" id="iconFile" accept="image/*" hidden>
+
+<dialog id="setdlg">
+  <h3>Settings</h3>
+  <div id="setbody"></div>
+  <div class="btns"><span class="sp"></span><button class="btn" id="setCancel">Cancel</button><button class="btn primary" id="setOk">Save</button></div>
+</dialog>
+
+<dialog id="sdlg">
+  <h3>XP scaling</h3>
+  <p class="note">Level 1 → 2 costs the <b>Start XP</b>. Every next level costs more than the one before. How much more starts at <b>Initial step</b> and is multiplied by <b>Growth</b> each level, so the extra cost keeps increasing.</p>
+  <div class="g3" style="grid-template-columns:1fr 1fr">
+    <label>Start XP (cost of level 1 → 2)<input id="f_sstart" type="number" min="1" step="1"></label>
+    <label>Initial step (extra cost of level 2)<input id="f_sstep" type="number" min="0" step="1"></label>
+    <label>Growth (1 = same step every level)<input id="f_sgrow" type="number" min="1" max="3" step="0.01"></label>
+    <label>Round costs to<input id="f_sround" type="number" min="1" step="1"></label>
+  </div>
+  <div id="sprev"></div>
+  <div class="btns"><button class="btn" id="sDefault">Default</button><span class="sp"></span><button class="btn" id="sCancel">Cancel</button><button class="btn primary" id="sOk">Save</button></div>
+</dialog>
+
+<dialog id="dlg">
+  <h3><span id="dt"></span> <span id="dtName"></span></h3>
+  <label>Name<input id="f_name" autocomplete="off"></label>
+  <div class="g3" style="grid-template-columns:1fr 2fr">
+    <label>Type<select id="f_type"><option value="chore">Chore</option><option value="treat">Treat</option><option value="bad">Bad treat</option></select></label>
+    <label>Category<select id="f_catsel"></select><input id="f_category" placeholder="Name of the new category" autocomplete="off" hidden></label>
+  </div>
+  <label>Rarity (frame drawn over the icon)<select id="f_rarity"><option value="common">Common</option><option value="uncommon">Uncommon</option><option value="rare">Rare</option><option value="epic">Epic</option><option value="legendary">Legendary</option></select></label>
+  <datalist id="cats"></datalist>
+  <div class="fld"><div class="lblrow">Icon (emoji, or file path like icons/water.png)</div>
+    <div class="iconrow"><div class="ico icoprev" id="icoPrev"></div><input id="f_icon" autocomplete="off"><button type="button" class="btn" id="bIcon" title="Pick an image from your icons folder">Choose…</button></div></div>
+  <div class="fld"><div class="lblrow">Description (tooltip) –
+    <span class="colhint" tabindex="0">colors<span class="colpop">Put text between tags to color it in the tooltip. Click a tag to wrap the selected text:
+      <button type="button" class="tc-c" data-tag="c">&lt;c&gt;grey&lt;/c&gt;</button><button type="button" class="tc-uc" data-tag="uc">&lt;uc&gt;green&lt;/uc&gt;</button><button type="button" class="tc-r" data-tag="r">&lt;r&gt;blue&lt;/r&gt;</button><button type="button" class="tc-e" data-tag="e">&lt;e&gt;purple&lt;/e&gt;</button><button type="button" class="tc-l" data-tag="l">&lt;l&gt;orange&lt;/l&gt;</button></span></span></div>
+    <textarea id="f_description" rows="3"></textarea></div>
+  <div class="g3" style="grid-template-columns:1fr 1fr">
+    <label>Daily goal<input id="f_max_per_day" type="number" min="1"><small>Full-XP checks per day</small></label>
+    <label>XP per check<input id="f_xp" type="number" min="0"><small>Bonus checks give 10% of this</small></label>
+  </div>
+  <label class="yday" id="ydayRow"><input type="checkbox" id="f_yday"><span><b>Count from yesterday</b> <small id="ydayHint"></small></span></label>
+  <details class="more" id="moreSet"><summary>More settings</summary>
+    <div class="g3">
+      <label>Goal (total checks)<input id="f_goal" type="number" min="1"><small>Long-term target, shown in the tooltip</small></label>
+      <label>Daily max (0 = auto)<input id="f_daily_max" type="number" min="0"><small>Checks per day incl. bonus (10% XP); auto = 2× daily goal</small></label>
+      <label>Starting progress<input id="f_start_progress" type="number" min="0"><small>Checks done before tracking; adds XP</small></label>
+    </div>
+  </details>
+  <div class="btns"><button class="btn danger" id="bDel">Delete</button><button class="btn" id="bDup" title="New task with the same settings">Duplicate</button><span class="sp"></span><button class="btn" id="bCancel">Cancel</button><button class="btn primary" id="bOk">Save</button></div>
+</dialog>
+
+<script src="sounds.js"></script>
+<script src="modules/hearth-sounds.js"></script>   <!-- 6.7.0: module - which sound plays when -->
+<script src="modules/firebase-backup.js"></script>   <!-- 6.8.0: module - Firebase backup (idle until firebase-config.json has keys) -->
+<script>
+/* ===== DATA ===== */
+/* tasks.csv = task setup.  days.csv = one row per task per checked-in day. */
+const COLS=['id','type','category','name','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','star'];   // star: 1 = starred (shown on top of "Available today")
+const DCOLS=['date','task_id','name','type','category','max_per_day','xp','count'];
+const FIELDS=['name','type','category','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress'];
+const BONUS_XP=0.1;          // checks beyond the daily goal (or beyond the total goal) give this share of the XP
+const AUTO_MAX_FACTOR=2;     // daily max = daily goal x this, when a task's daily max is 0/empty
+const RARITIES=['common','uncommon','rare','epic','legendary'];   // frame images: icons/rarity/<name>.png
+const TYPES=[['chore','Chores'],['treat','Treats'],['bad','Bad Treats']];   // CSV value, label shown in the app
+const ALLOW_FUTURE=false;   // true = days in the future can be checked in and ticked off
+let DELIM=';';              // German Excel uses ';'. Auto-detected when you open a CSV.
+let tasks=[],days={};       // days = { '2026-11-28': { taskId: {count, snap} } }
+/* default icons of the Achieved Goals / Bad Treats boxes: file names in icons/rarity/ (change them in Settings) */
+const ACH_DEF={common:'t-common.png',uncommon:'t-uncommon.png',rare:'t-rare.png',epic:'t-epic.png',legendary:'t-legendary.png'};
+let view='__sum',fh=null,fhD=null,editing=null,catsOpen=false,reachedOpen=true,settings={ach:{target:0,icon:'t.png',icons:{...ACH_DEF}},bad:{target:0,icon:'b.png',icons:{}}};   // catsOpen: category bars on the summary page
+const DEF_SCALE={start:800,step:400,grow:1.37,round:10};
+let scale={...DEF_SCALE};   // level scaling, see "XP scaling" button
+try{const q=JSON.parse(localStorage.getItem('ps_settings'))||{};   // stored flat for the achieved goals (like v2) plus a "bad" object
+  const ld=(o,d,di)=>({target:o&&o.dailyTarget>=0?Math.floor(o.dailyTarget):0,icon:(o&&o.icon)||d,icons:o&&o.icons&&typeof o.icons==='object'?o.icons:{...di}});
+  settings.ach=ld({dailyTarget:q.dailyTarget,icon:q.achIcon,icons:q.achIcons},'t.png',ACH_DEF);settings.bad=ld(q.bad,'b.png',{})}catch(e){}
+try{const z=JSON.parse(localStorage.getItem('ps_scale2'));if(z&&z.start>=1&&z.grow>=1)scale={...DEF_SCALE,...z}}catch(e){}
+/* cost[i] = XP to go from level i+1 to i+2. cost[0]=start, then cost[i]=cost[i-1]+step*grow^(i-1) */
+function costs(z,n){const a=[];let c=z.start,d=z.step;for(let i=0;i<n;i++){a.push(Math.max(1,Math.round(c/z.round)*z.round));c+=d;d*=z.grow}return a}
+const lvlCost=L=>costs(scale,L)[L-1];                       // XP cost of level L -> L+1
+const thr=L=>costs(scale,L-1).reduce((a,b)=>a+b,0);        // total XP needed to reach level L
+const levelOf=xp=>{let L=1,t=0;for(const c of costs(scale,998)){if(t+c>xp)break;t+=c;L++}return L};
+const $=s=>document.querySelector(s);
+const today=()=>new Date().toLocaleDateString('sv');
+let sel=today(),calOpen=false,calMonth='';   // sel = day shown, format YYYY-MM-DD
+const pd=s=>new Date(s+'T12:00:00');
+const ds=d=>d.toLocaleDateString('sv');
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const fmtDate=s=>pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Description formatting: <c>grey</c> <uc>green</uc> <r>blue</r> <e>purple</e> <l>orange</l> (colors come from the rarity colors in the css). Everything else is shown as plain text. */
+const fmt=s=>esc(s).replace(/&lt;(c|uc|r|e|l)&gt;([\s\S]*?)&lt;\/\1&gt;/g,(m,k,t)=>`<span class="tc-${k}">${t}</span>`);
+const num=(v,d)=>{v=parseInt(v);return isNaN(v)?d:v};
+const key=t=>t.type+'|'+t.category;      // a category is separate per type
+const mk=(t,c=0)=>({count:c,snap:{name:t.name,type:t.type,category:t.category,max_per_day:t.max_per_day,xp:t.xp}});
+const isFuture=()=>sel>today()&&!ALLOW_FUTURE;
+const RANK=Object.fromEntries(RARITIES.map((r,i)=>[r,i]));
+const byRar=(a,b)=>RANK[a.rarity]-RANK[b.rarity];   // task lists: common first, legendary last (same rarity keeps creation order)
+let sortDesc=true;try{sortDesc=localStorage.getItem('ps_sort')!=='asc'}catch(e){}   // task lists on the summary page: highest rarity first (default) or lowest first; toggled with the "Sorting" button
+const byRarList=(a,b)=>sortDesc?byRar(b,a):byRar(a,b);
+const openCats=new Set();   // categories opened in "Available today" (all start collapsed)
+
+/* ===== CSV ===== */
+function parseLog(s){const o={};String(s||'').split('|').forEach(p=>{const[m,n]=p.split(':'),c=parseInt(n),k=(m||'').trim();if(/^\d{4}-\d\d-\d\d$/.test(k)&&c>0)o[k]=c});return o}
+function norm(o,i=0){
+  /* o.log / o.progress / o.today_count only exist in the old single-file format and are converted once */
+  const log=(o.log&&typeof o.log==='object')?o.log:parseLog(o.log);
+  if(!Object.keys(log).length&&o.last_date&&num(o.today_count,0)>0)log[o.last_date]=num(o.today_count,0);
+  const sum=Object.values(log).reduce((a,b)=>a+b,0);
+  const has=o.start_progress!==undefined&&o.start_progress!=='';
+  const t={id:o.id||'t'+Date.now()+i,type:/bad/i.test(o.type||'')?'bad':/treat/i.test(o.type||'')?'treat':'chore',category:(o.category||'General').trim(),name:o.name||'Unnamed',icon:o.icon||'⭐',rarity:(RARITIES.find(r=>r===String(o.rarity||'').trim().toLowerCase())||'common'),description:o.description||'',goal:Math.max(1,num(o.goal,1)),max_per_day:Math.max(1,num(o.max_per_day,1)),daily_max:Math.max(0,num(o.daily_max,0)),xp:Math.max(0,num(o.xp,10)),start_progress:has?Math.max(0,num(o.start_progress,0)):Math.max(0,num(o.progress,0)-sum),star:/^(1|true|yes|x|★)$/i.test(String(o.star??'').trim())?1:''};
+  if(sum)t._log=log;
+  return t;
+}
+function migrate(){   // old per-task day counts -> day records
+  const dates=new Set();tasks.forEach(t=>t._log&&Object.keys(t._log).forEach(d=>dates.add(d)));
+  dates.forEach(d=>{if(days[d])return;days[d]={};tasks.forEach(t=>days[d][t.id]=mk(t,(t._log&&t._log[d])||0))});
+  tasks.forEach(t=>delete t._log);return dates.size>0;
+}
+function parseCSV(s){
+  s=s.replace(/^\uFEFF/,'');
+  const l=s.split('\n')[0];DELIM=(l.split(';').length>l.split(',').length)?';':',';
+  const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==DELIM){r.push(f);f=''}
+    else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}
+  if(f!==''||r.length){r.push(f);rows.push(r)}
+  const hdr=rows.shift();if(!hdr)throw new Error('csv');
+  const h=hdr.map(x=>x.trim());if(!h.includes('name')&&!h.includes('task_id'))throw new Error('csv');
+  return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));
+}
+const q=v=>{v=String(v??'');return(v.includes(DELIM)||/["\n\r]/.test(v))?'"'+v.replace(/"/g,'""')+'"':v};
+const toCSV=()=>'\uFEFF'+[COLS.join(DELIM),...tasks.map(t=>COLS.map(c=>q(c==='type'&&t.type==='bad'?'bad treat':t[c])).join(DELIM))].join('\r\n')+'\r\n';
+function toDaysCSV(){
+  const rows=[];
+  Object.keys(days).sort().forEach(d=>Object.entries(days[d]).forEach(([id,e])=>{const s=e.snap||{};
+    rows.push([d,id,s.name,s.type,s.category,s.max_per_day,s.xp,e.count].map(q).join(DELIM))}));
+  return '\uFEFF'+[DCOLS.join(DELIM),...rows].join('\r\n')+'\r\n';
+}
+const kindOf=t=>/(^|[;,])task_id([;,]|$)/.test(t.replace(/^\uFEFF/,'').split('\n')[0])?'days':'tasks';
+const loadTasks=t=>{tasks=parseCSV(t).map(norm);return migrate()};
+function loadDays(t){
+  const rows=parseCSV(t);days={};
+  rows.forEach(r=>{const d=(r.date||'').trim(),id=(r.task_id||'').trim();if(!/^\d{4}-\d\d-\d\d$/.test(d)||!id)return;
+    (days[d]??={})[id]={count:Math.max(0,num(r.count,0)),snap:{name:r.name||'',type:r.type||'',category:r.category||'',max_per_day:r.max_per_day||'',xp:r.xp||''}}});
+}
+
+/* ===== VERSION: MAJOR.MINOR.PATCH - change ONLY here (mobile cache name is derived from it); log it in CHANGELOG.md ===== */
+/* APP_VERSION comes from version.js (one place for app + offline cache) */
+{const v=document.getElementById('verTag');if(v)v.textContent='Momentum v'+APP_VERSION+(ADMIN?' · admin':'')}
+/* ===== SAVE / OPEN ===== */
+let queue=Promise.resolve();
+let noSave=false;   // true while Import setup replaces the stored data
+const saveNow=()=>queue=queue.then(async()=>{if(noSave)return;
+  localStorage.setItem('ps_csv_v2',toCSV());localStorage.setItem('ps_days_v1',toDaysCSV());HOOK('data:saved');
+  const out=[];
+  for(const[h,txt]of[[fh,toCSV()],[fhD,toDaysCSV()]]){if(!h)continue;
+    try{const w=await h.createWritable();await w.write(txt);await w.close();out.push(h.name)}catch(e){out.push(h.name+' (failed)')}}
+  status(out.length?(out.some(n=>/failed/.test(n))?'⚠ Write problem: ':'✓ Written: ')+out.join(' + '):'✓ Saved in this browser (use the Save buttons to link CSV files)');
+});
+/* "print area" above the Tools button: short messages (saved / loaded / logged) - last 3 lines, fade out after 10 s */
+let sumOpen=true,openGrp=null;   // phone menu: Summary pages shown / which group (chores, treats, bad) shows its categories
+let saveTimer=null;
+const save=()=>{clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;saveNow()},350);return Promise.resolve()};
+const flushSave=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;saveNow()}};
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});   // iPad/iPhone pause the app: save before that
+let stLines=[],stT1=0,stT2=0;
+function status(t){try{window.PS_onStatus&&window.PS_onStatus(t)}catch(e){}const el=$('#status');if(!el)return;
+  const d=new Date(),hh=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  stLines.push(hh+'  '+t);stLines=stLines.slice(-3);
+  el.innerHTML=stLines.map(esc).join('<br>');el.classList.add('show');
+  clearTimeout(stT1);clearTimeout(stT2);
+  stT1=setTimeout(()=>{el.classList.remove('show');stT2=setTimeout(()=>{stLines=[];el.innerHTML=''},1200)},10000)}
+const CSVTYPES=[{description:'CSV',accept:{'text/csv':['.csv']}}];
+/* The file windows (Open CSV / Save CSV) open in the folder of the CSV you used last,
+   e.g. G:\My Drive\Updater - Progression\Easy Updater. Browsers cannot open a typed-in path,
+   so the app remembers the last file (kept in this browser, survives restarts). */
+let lastCsv=null;
+const hdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ps_handles',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const rememberCsv=h=>{lastCsv=h;hdb().then(db=>db.transaction('h','readwrite').objectStore('h').put(h,'last')).catch(()=>{})};
+try{hdb().then(db=>{const q=db.transaction('h').objectStore('h').get('last');q.onsuccess=()=>{lastCsv=q.result||null}}).catch(()=>{})}catch(e){}
+/* window options: start in the last folder; if that file is gone, the browser's own memory of the folder is used */
+const where=()=>lastCsv?{id:'progcsv',startIn:lastCsv}:{id:'progcsv'};
+async function pickWith(fn,opt){try{return await fn({...opt,...where()})}catch(e){if(e&&e.name==='AbortError')throw e;return await fn({...opt,id:'progcsv'})}}
+/* names of the CSV files opened last (shown under "Open CSV" in the Tools menu) */
+let csvNames={t:'',d:''};try{csvNames={...csvNames,...JSON.parse(localStorage.getItem('ps_names')||'{}')}}catch(e){}
+function setNames(){try{localStorage.setItem('ps_names',JSON.stringify(csvNames))}catch(e){}
+  const el=$('#csvName');if(!el)return;
+  el.innerHTML=(csvNames.t||csvNames.d)?'Last opened'+(csvNames.t?`<br>Tasks: <b>${esc(csvNames.t)}</b>`:'')+(csvNames.d?`<br>Days: <b>${esc(csvNames.d)}</b>`:''):'No CSV opened yet'}
+function ingest(text,handle,name){const n=(handle&&handle.name)||name||'';if(kindOf(text)==='days'){loadDays(text);fhD=handle;csvNames.d=n}else{loadTasks(text);fh=handle;csvNames.t=n}setNames();status('↧ Loaded '+(n||'CSV'))}
+$('#bOpen').onclick=async()=>{
+  if(!window.showOpenFilePicker)return $('#file').click();
+  try{const hs=await pickWith(o=>showOpenFilePicker(o),{multiple:true,types:CSVTYPES});if(hs[0])rememberCsv(hs[0]);
+    for(const h of hs)ingest(await(await h.getFile()).text(),h);
+    await save();render()}catch(e){if(e&&e.name!=='AbortError')toast('This file is not a valid CSV')}
+};
+$('#file').onchange=async e=>{
+  try{for(const f of e.target.files)ingest(await f.text(),null,f.name);await save();render()}catch(x){toast('This file is not a valid CSV')}
+  e.target.value='';setTools(false);
+};
+/* saved days file: <time>_<dd-mm-yyyy>_days-log.csv, e.g. 00-24_30-11-2026_days-log.csv (no ":" because Windows does not allow it in file names) */
+const daysName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getHours())}-${p(d.getMinutes())}_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}_days-log.csv`};
+async function saveAs(days_){
+  const name=days_?daysName():'tasks.csv';
+  if(window.showSaveFilePicker){try{const h=await pickWith(o=>showSaveFilePicker(o),{suggestedName:name,types:CSVTYPES});rememberCsv(h);if(days_){fhD=h;csvNames.d=h.name}else{fh=h;csvNames.t=h.name}setNames();await save();render()}catch(e){}}
+  else{const blob=new Blob([days_?toDaysCSV():toCSV()],{type:'text/csv'}),file=new File([blob],name,{type:'text/csv'});
+    const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();status('Downloaded '+name)};
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});status('Exported '+name+' (choose "Save to Files" or Google Drive)')}catch(e){if(e&&e.name!=='AbortError')dl()}}else dl()}
+}
+/* ===== SETUP FILE: everything this app keeps on the device (tasks, days, settings, XP scaling, sound, menu state) as one .json.
+   Same format as "Export setup (for 6.0)" in 5.4.1, so the old desktop setup moves over 1:1. ===== */
+const SETUP_KEY=k=>/^ps_|^progression\./.test(k);   // ps_* = app data + settings, progression.* = sound settings
+$('#bExportSetup').onclick=async()=>{
+  flushSave();await queue;const o={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SETUP_KEY(k))o[k]=localStorage.getItem(k)}
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`momentum-setup_${APP_VERSION}_${p(d.getHours())}-${p(d.getMinutes())}_${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}.json`;
+  const text=JSON.stringify({app:'Momentum',version:APP_VERSION,exported:d.toISOString(),storage:o},null,1),blob=new Blob([text],{type:'application/json'});
+  if(window.showSaveFilePicker){try{const h=await pickWith(x=>showSaveFilePicker(x),{suggestedName:name,types:[{description:'Momentum setup',accept:{'application/json':['.json']}}]});
+      const w=await h.createWritable();await w.write(text);await w.close();status('Setup exported: '+h.name);return}catch(e){if(e&&e.name==='AbortError')return}}
+  const file=new File([blob],name,{type:'application/json'}),dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();status('Setup downloaded: '+name)};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});status('Setup exported (choose "Save to Files" or Google Drive)')}catch(e){if(e&&e.name!=='AbortError')dl()}}else dl()};
+$('#bImportSetup').onclick=()=>$('#setupFile').click();
+$('#setupFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';setTools(false);if(!f)return;
+  let o;try{const j=JSON.parse(await f.text());o=j&&j.storage&&typeof j.storage==='object'?j.storage:j;
+    if(!o||typeof o!=='object'||!Object.keys(o).some(SETUP_KEY))throw 0}catch(x){toast('This is not a Momentum setup file');return}
+  const keys=Object.keys(o).filter(SETUP_KEY);let nT=0,nD=0;
+  const dl0=DELIM;try{nT=parseCSV(o.ps_csv_v2||'').length}catch(x){}try{nD=new Set(parseCSV(o.ps_days_v1||'').map(r=>r.date)).size}catch(x){}DELIM=dl0;
+  if(!confirm(`Replace EVERYTHING in this app with the setup from\n${f.name}?\n\n${nT} tasks · ${nD} checked-in days · settings, XP scaling, sound\n\nTip: "Export setup" first if you want to keep the current state.`))return;
+  noSave=true;clearTimeout(saveTimer);saveTimer=null;await queue;
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(SETUP_KEY(k))localStorage.removeItem(k)}
+  keys.forEach(k=>localStorage.setItem(k,String(o[k])));
+  location.reload()};
+/* 6.4.0 "Send update": tasks.csv + the days log in ONE share sheet (iPhone: Save to Files -> Google Drive -> CSV STORAGE,
+   the NAS picks both up from there). Without a share sheet (desktop) both files are downloaded. */
+$('#bSendAll').onclick=async()=>{setTools(false);flushSave();   // no await before share(): iOS needs it straight from the tap
+  const mk=(txt,name)=>new File([new Blob([txt],{type:'text/csv'})],name,{type:'text/csv'});
+  const files=[mk(toCSV(),'tasks.csv'),mk(toDaysCSV(),daysName())];
+  const dl=()=>{files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});status('Downloaded tasks.csv + '+files[1].name)};
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});status('Sent tasks.csv + '+files[1].name+' (Save to Files -> CSV STORAGE)')}catch(e){if(e&&e.name!=='AbortError')dl()}}
+  else dl()};
+/* 6.4.0 "Send to NAS": uploads both files straight to upload.php on the NAS (home Wi-Fi only). Opened from the NAS itself
+   (iPad) it uses that same address. The NAS saves them in momentum/csv, latest.php then serves the newest. */
+const NAS_URL='http://192.168.0.8/momentum/';   // <- change here if the NAS address changes
+$('#bSendNas').onclick=async()=>{setTools(false);flushSave();
+  const base=FROM_SERVER?new URL('./',location.href).href:NAS_URL,name=daysName();
+  status('Sending to the NAS…');
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(base+'upload.php',{method:'POST',body:new URLSearchParams({tasks:toCSV(),days:toDaysCSV(),days_name:name}),signal:ctl.signal});
+    clearTimeout(tm);const txt=(await r.text()).trim();
+    if(r.ok&&txt.startsWith('OK')){toast('Sent to the NAS ✓');status('NAS: '+txt.slice(3))}else{toast('NAS refused the files');status('NAS: '+txt.slice(0,160))}}
+  catch(e){toast('NAS not reachable - home Wi-Fi?');status('NAS not reachable at '+base)}};
+$('#bSave').onclick=()=>saveAs(false);
+$('#bSaveD').onclick=()=>saveAs(true);
+
+/* ===== LOGIC ===== */
+const entry=t=>days[sel]&&days[sel][t.id];                 // this task's record on the selected day
+const used=t=>entry(t)?entry(t).count:0;
+/* bad treats work like the other tasks here: after the daily goal the Tasks view offers bonus checks (no XP change) up to the daily max, then the diamond; in History a completed bad treat shows the diamond right away (see row()) */
+const dmax=t=>t.daily_max>0?Math.max(t.max_per_day,t.daily_max):Math.ceil(t.max_per_day*AUTO_MAX_FACTOR);   // most checks allowed per day
+/* Every day starts at 0. The bar and "goal reached" are per day. The long-term total is only calculated from days.csv and shown in the hover tooltip. */
+const dayDone=t=>used(t)>=t.max_per_day;                  // daily goal reached on the selected day
+const nextBonus=dayDone;                                  // the next check would only give bonus XP
+const prog=t=>t.start_progress+Object.values(days).reduce((a,d)=>a+(d[t.id]?Math.min(d[t.id].count,t.max_per_day):0),0);   // long-term total (full-XP checks), hidden
+const allChecks=t=>t.start_progress+Object.values(days).reduce((a,d)=>a+(d[t.id]?d[t.id].count:0),0);
+/* Bad treats have only two states per day: not completed = the task's XP is kept (collected at check-in), completed = no XP. No bonus checks. */
+const badXp=t=>t.xp*Object.values(days).reduce((a,d)=>a+(d[t.id]&&d[t.id].count<t.max_per_day?1:0),0);
+/* XP earned on one day: full XP up to the daily goal, bonus share above it; bad treats keep their XP while not completed */
+const dayXp=k=>{const d=days[k];if(!d)return 0;const x=tasks.reduce((a,t)=>{const e=d[t.id];if(!e)return a;
+  if(t.type==='bad')return a+(e.count<t.max_per_day?t.xp:0);const f=Math.min(e.count,t.max_per_day);return a+f*t.xp+(e.count-f)*t.xp*BONUS_XP},0);return Math.round(x*10)/10};
+const xpOf=t=>{if(t.type==='bad')return badXp(t);const full=prog(t);return full*t.xp+(allChecks(t)-full)*t.xp*BONUS_XP};
+/* ===== SOUND (sounds.js, "Hearth") =====
+   Every check plays one chapter of a small story that fits the task's daily goal (1 to 10+ checks):
+   first check = spark, middle checks get more tired, second-to-last = last push, goal reached = finale.
+   Checks beyond the daily goal = small bonus sound. A bad treat reaching its limit = sinking sound.
+   All sounds are made in code (no audio files). Volume, muffle, room and on/off: Settings > Sound. */
+const SND=(f,...a)=>{try{window.ProgressionSound&&ProgressionSound[f](...a)}catch(e){}};   // direct sound engine access (Settings > Sound only)
+const HOOK=(ev,d)=>{try{window.Momentum&&Momentum.hooks.emit(ev,d)}catch(e){}};   // 6.7.0: announce an event to the modules
+function checkSound(t,c){   // 6.7.0: the core only announces the check - the sound itself lives in modules/hearth-sounds.js
+  const g=t.max_per_day;HOOK('task:check',{task:t,count:c,goal:g,bonus:c>g,bad:t.type==='bad'});
+  if(c===g)HOOK('task:complete',{task:t});
+}
+/* the final check of a task: it stays in place for a moment, glows in its rarity color, grows 5% and fades; then the list closes the gap and it appears in the reached list */
+const completing=new Set(),collapsing=new Set(),COMPLETE_MS=1250,COLLAPSE_MS=500;   // completing: pop + fade at its place; collapsing: its gap closes smoothly
+/* after the pop: the icon flies on an arc to the Inventory button and disappears into it */
+function flyIcon(g){
+  const ico=g.querySelector('.ico'),tgt=document.querySelector('[data-v="__inv"]')||document.querySelector('.sumbtn');if(!ico||!tgt||!g.isConnected)return;
+  const a=ico.getBoundingClientRect(),b=tgt.getBoundingClientRect(),f=ico.cloneNode(true);
+  f.className='flyico';f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;--rc:${getComputedStyle(ico).getPropertyValue('--rc')}`;
+  document.body.appendChild(f);ico.style.visibility='hidden';
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=Math.max(8,b.top+b.height/2)-(a.top+a.height/2),cx=dx*.5,cy=Math.min(0,dy)-Math.max(110,Math.abs(dx)*.35),N=26,fr=[];
+  for(let i=0;i<=N;i++){const u=i/N,x=2*(1-u)*u*cx+u*u*dx,y=2*(1-u)*u*cy+u*u*dy,s=1.07-.77*u*u;fr.push({transform:`translate(${x}px,${y}px) scale(${s})`,opacity:u>.88?(1-u)/.12:1})}
+  const an=f.animate(fr,{duration:850,easing:'cubic-bezier(.45,.05,.55,1)',fill:'forwards'});
+  an.onfinish=()=>{f.remove();tgt.classList.add('invpulse');setTimeout(()=>tgt.classList.remove('invpulse'),650)};
+}
+/* replay: tap the finished (diamond) button to feel the completion again: sound, glow and pop on a floating copy that settles back into place (no vanishing, no fly-away) */
+/* every (1 + rarity step)th replay of a task (common 1 ... legendary 5): 8 translucent rarity-colored glow outlines grow out of the whole task box (common max. +40%, +5% per rarity step), the outer ones fade first; all gone after ~0.8 s */
+const replayHits=new Map();
+/* Achieved Goals icon: every click plays the sound and an echo around the icon only (square), the icon itself stays on top of the glow */
+document.addEventListener('click',e=>{
+  const ico=e.target.closest('.task.ach .ico');if(!ico)return;
+  const box=ico.closest('.task'),m=/rarity-(\w+)/.exec(box.className),ri=Math.max(0,RARITIES.indexOf(m&&m[1]));
+  HOOK('ach:click');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)echo(ico,getComputedStyle(box).getPropertyValue('--rc').trim()||getComputedStyle(ico).getPropertyValue('--rc').trim()||'#a37bff',.4*7.5+.05*7.5*ri,true,3)});   // icon echo: 7.5x the task-box echo growth (was 15x, halved), only 3 outlines
+/* desktop layout: the bars of the Achieved Goals / Bad Treats boxes stay centered in their box, but start exactly where the bars of the task boxes start (same left end) */
+function alignAchBars(){
+  const bars=[...document.querySelectorAll('.task.ach .bar.rowbar')];bars.forEach(b=>b.style.width='');
+  if(!matchMedia('(min-width:861px)').matches)return;
+  const ref=document.querySelector('.task:not(.ach) .bar.rowbar');if(!ref||!bars.length)return;const L=ref.getBoundingClientRect().left;
+  bars.forEach(b=>{const r=b.getBoundingClientRect(),w=2*(r.left+r.width/2-L);if(w>40&&r.width>0)b.style.width=w+'px'});
+}
+addEventListener('resize',()=>alignAchBars());
+function echo(row,color,grow,keepOnTop,N=8,ky=1){   // grow: biggest layer = +grow of the box size (common .40, +.05 per rarity step); ky = extra vertical spread (6.5.4: 2 for task replays)
+  const r=row.getBoundingClientRect(),bs=keepOnTop?2.5:1,rad=parseFloat(getComputedStyle(row).borderRadius)||12,GROW=300,STEP=24,FADE0=340,FSTEP=38,FDUR=170;
+  const box=document.createElement('div');box.className='echo';   /* 6.5.4: drawn in page coordinates, so it scrolls with its card instead of staying put on screen */
+  const sx=scrollX,sy=scrollY;box.style.height=document.documentElement.scrollHeight+'px';document.body.appendChild(box);
+  for(let i=N-1;i>=0;i--){   // biggest first = at the back
+    const t=(i+1)/N,u=i/(N-1),k=1+grow*t,w=r.width*k,hh=r.height*(1+grow*t*ky),L=document.createElement('i'),op=keepOnTop?1-.25*u:.85-.4*u;
+    const edge=`color-mix(in srgb,${color} ${Math.round((keepOnTop?95:70)-30*u)}%,transparent)`;
+    L.style.cssText=`opacity:${op};box-shadow:inset 0 0 ${Math.round((14+u*16)*bs)}px ${Math.round((1+u*3)*bs)}px ${edge},0 0 ${Math.round((10+u*12)*bs)}px color-mix(in srgb,${color} 35%,transparent)`;
+    box.appendChild(L);
+    L.animate([{left:r.left+sx+'px',top:r.top+sy+'px',width:r.width+'px',height:r.height+'px',borderRadius:rad+'px'},
+      {left:r.left+sx+r.width/2-w/2+'px',top:r.top+sy+r.height/2-hh/2+'px',width:w+'px',height:hh+'px',borderRadius:rad*k+'px'}],
+      {duration:GROW,delay:i*STEP,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    L.animate([{opacity:op},{opacity:0}],{duration:FDUR,delay:FADE0+(N-1-i)*FSTEP,easing:'ease-in',fill:'both'});   // biggest fades first
+  }
+  let end=FADE0+(N-1)*FSTEP+FDUR+40;
+  if(keepOnTop){const s=row.style.cssText;row.style.position='relative';row.style.zIndex='9995';setTimeout(()=>{row.style.position='';row.style.zIndex=''},end)}   // the icon stays above its own echo
+  setTimeout(()=>box.remove(),end);
+}
+function replay(t,row,btn){
+  HOOK('task:replay',{task:t});
+  if(!row||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const n=(replayHits.get(t.id)||0)+1;replayHits.set(t.id,n);
+  const ri=Math.max(0,RARITIES.indexOf(t.rarity));   // 6.5.4: echo on every 2nd replay for every rarity, spreading twice as far up and down (width unchanged)
+  if(n%2===0)echo(row,getComputedStyle(row).getPropertyValue('--rc').trim()||'#a37bff',.4+.05*ri,false,8,2);
+  document.querySelectorAll('.task-ghost.replay[data-id="'+CSS.escape(t.id)+'"]').forEach(x=>x.remove());
+  const r=row.getBoundingClientRect(),c=row.cloneNode(true);c.classList.add('task-ghost','replay');c.classList.remove('menu');
+  Object.assign(c.style,{position:'absolute',left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});   // 6.5.4: page coordinates - scrolls with the cardif(r.left<24||innerWidth-r.right<24)c.style.setProperty('--k','0');
+  document.body.appendChild(c);setTimeout(()=>c.remove(),1120);
+}
+function claim(t){
+  const e=entry(t);if(!e||e.count>=dmax(t)||isFuture())return;
+  const bonus=nextBonus(t);
+  e.count++;checkSound(t,e.count);save();
+  if(!bonus&&e.count>=t.max_per_day&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const id=t.id;completing.add(id);setTimeout(()=>{completing.delete(id);collapsing.add(id);render();setTimeout(()=>{collapsing.delete(id);render()},COLLAPSE_MS+60)},COMPLETE_MS)}
+  render();
+  if(completing.has(t.id)){const el=document.querySelector(`.task.completing[data-id="${CSS.escape(t.id)}"]`);   // floating copy above everything
+    if(el){const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.classList.remove('completing');g.classList.add('task-ghost');
+      Object.assign(g.style,{position:'absolute',left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});   // 6.5.4: page coordinatesif(r.left<24||innerWidth-r.right<24)g.style.setProperty('--k','0');   // no room at the sides (phone): grow up and down only
+      document.body.appendChild(g);setTimeout(()=>g.remove(),COMPLETE_MS+60);if(t.type!=='bad')setTimeout(()=>flyIcon(g),COMPLETE_MS*.55)}}
+  if(t.type==='bad'){if(bonus){toast(t.name+': slipped again '+used(t)+'/'+dmax(t));return}toast(used(t)>=t.max_per_day?t.name+': completed · -'+t.xp+' XP':t.name+': '+used(t)+'/'+t.max_per_day);return}
+  toast('+'+(bonus?Number((t.xp*BONUS_XP).toFixed(1))+' XP (bonus)':t.xp+' XP')+(used(t)===t.max_per_day?' · '+t.name+': daily goal reached':''));
+}
+function undo(t){const e=entry(t);if(!e||!e.count)return;e.count--;HOOK('task:undo',{task:t});save();render()}
+function checkIn(){
+  if(days[sel]||isFuture()||!tasks.length)return;
+  days[sel]={};tasks.forEach(t=>days[sel][t.id]=mk(t));HOOK('day:checkin',{date:sel});save();render();toast('Checked in for '+fmtDate(sel));
+}
+
+/* ===== RENDER ===== */
+const bar=(a,b,cls='',extra='',label='')=>`<div class="bar ${cls}"><i style="width:${Math.min(100,a/b*100)}%"></i><b>${label?`<span class="l">${esc(label)}</span>`:''}<span>${a} / ${b}${extra}</span></b></div>`;
+const icon=t=>(/\.(png|jpe?g|gif|webp|svg)$/i.test(t.icon)?`<img src="${esc(t.icon)}" alt="" onerror="this.outerHTML='<span>?</span>'">`:`<span>${esc(t.icon)}</span>`)+`<img class="rar" src="icons/rarity/${t.type==='bad'&&used(t)>=t.max_per_day?'bad':t.rarity}.png" alt="" onerror="this.remove()">`;   // completed bad treats (red) use icons/rarity/bad.png
+/* "Achieved Goals" box on the summary page: looks like a task box, but is driven by the tasks of the day (no buttons) */
+const SETKINDS={ach:{name:'Achieved Goals',def:'t.png'},bad:{name:'Bad Treats',def:'b.png'}};
+const achTarget=(total,k='ach')=>settings[k].target>0?settings[k].target:Math.max(1,total);
+const achRar=(n,tg)=>n<tg?'common':['uncommon','rare','epic'][n-tg]||'legendary';   // below target = grey, target = uncommon, +1 rare, +2 epic, +3 or more legendary
+/* same achieved-goals level for any date (used by the calendar); null = day not checked in */
+function dayLevel(k){const d=days[k];if(!d)return null;
+  const l=tasks.filter(t=>d[t.id]&&t.type!=='bad'),n=l.filter(t=>d[t.id].count>=t.max_per_day).length,tg=achTarget(l.length);return {rar:achRar(n,tg),full:n>=tg}}
+function achBox(n,total,k='ach'){
+  const cf=settings[k],tg=achTarget(total,k),full=n>=tg,when=sel===today()?'today':'that day';
+  const st=n<1?'none':n<tg?'common':achRar(n,tg),I=(cf.icons[st]||cf.icon).replace(/^["'\s]+|["'\s]+$/g,'').replace(/\\/g,'/').replace(/^\.\//,'');
+  const enc=u=>u.split('/').map(encodeURIComponent).join('/'),bare=!I.includes('/');   // a bare file name like t.png is looked up in icons/rarity/ first, then icons/, then next to the html
+  const miss=`this.outerHTML='<span title=&quot;Image not found: ${esc(I).replace(/'/g,'')}&quot;>?</span>'`;
+  const alt=bare?['icons/'+enc(I),enc(I)]:[];   // next places to try when the image is not in icons/rarity/
+  const ic=/\.(png|jpe?g|gif|webp|svg)$/i.test(I)?`<img src="${bare?'icons/rarity/':''}${enc(I)}" alt="" decoding="async" data-alt="${alt.join('|')}" onerror="const a=(this.dataset.alt||'').split('|').filter(Boolean);if(a.length){this.dataset.alt=a.slice(1).join('|');this.src=a[0]}else{${miss}}">`:`<span>${esc(I)}</span>`;
+  /* colors: below target = standard box with grey icon frame; target reached = uncommon fill, +1 rare, +2 epic, +3 or more legendary */
+  const rar=achRar(n,tg),slim=false,fr=k==='bad'&&full?'bad':rar;   // Bad Treats box: only headline + bar until its goal is reached
+  return `<div class="task ach ${k}box rarity-${rar} ${full?'done':''} ${k==='bad'?'badtask':''} ${slim?'slim':''} ${n>0?'some':''}">${slim?'<div class="ico ghost"></div>':`<div class="ico">${ic}<img class="rar" src="icons/rarity/${fr}.png" alt="" onerror="this.remove()"></div>`}
+  <div class="tmid"><span class="nm">${SETKINDS[k].name}</span>${slim?'':`<span class="sub">${k==='bad'?`${tg} allowed ${when}.`:`Complete ${tg===1?'1 goal':tg+' goals'} ${when}.`}${n>tg?` <span class="bn">+${n-tg} ${k==='bad'?'more':'bonus'}</span>`:''}</span>`}${bar(Math.min(n,tg),tg,'rowbar',n>tg?' ['+n+']':'')}</div></div>`;
+}
+function row(t,arr){
+  const clp=collapsing.has(t.id)&&arr!==true,arv=collapsing.has(t.id)&&arr===true;   // arr: this row is shown in the "reached" place, where it grows in while its old place closes
+  const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day';
+  return `<div class="task ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
+  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">Complete ${dg===1?'once':dg+' times'} ${when}.${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
+  <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
+  <div class="side"><button data-a="star" class="star ${t.star?'on':''}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button><button data-a="undo" title="Undo last check on this day" ${u?'':'disabled'}>↶</button><button data-a="reset" class="rst" title="Reset this task to 0 for the shown day" aria-label="Reset" ${u?'':'disabled'}>&#x232B;&#xFE0E;</button><button data-a="edit" title="Edit">✎</button></div></div></div>`;   /* DESKTOP ONLY: hover pill with "+" (duplicate), see arcane.css */
+}
+const checkinBox=()=>`<div class="checkin"><p>${isFuture()?'This day has not started yet.':'No record for '+esc(fmtDate(sel))+' yet.'}</p>${isFuture()?'':'<button class="btn primary" data-a="checkin">Check in</button>'}</div>`;
+const catsOf=ty=>[...new Set(tasks.filter(t=>t.type===ty).map(t=>t.category))];
+const catStat=(ty,c)=>{const l=tasks.filter(t=>key(t)===ty+'|'+c),b=days[sel]?l.filter(entry):l;return[b.filter(dayDone).length,b.length]};   // tasks that reached today's daily goal
+/* XP bar: when XP is gained the whole bar lights up with a glowing outline (like the Achieved Goals box), the fill slides (0.5 s) to the new value, then the glow fades out slowly */
+let xpPrev=null,lvPrev=null,xpTimer=null;
+function paintXp(xp,lv,pct,label){
+  const host=$('#xpbar');
+  if(!host.firstChild)host.innerHTML='<div class="xpbar"><i></i><u></u><b></b></div><em class="xpglow"></em>';
+  const fill=host.querySelector('.xpbar i'),txt=host.querySelector('.xpbar b'),glow=host.querySelector('.xpglow');
+  const set=p=>{fill.style.width=p+'%'};
+  const instant=fn=>{fill.style.transition='none';glow.style.transition='none';fn();void fill.offsetWidth;fill.style.transition='';glow.style.transition=''};
+  const ignite=()=>{clearTimeout(xpTimer);glow.classList.remove('dying');glow.classList.add('on');xpTimer=setTimeout(()=>{glow.classList.remove('on');glow.classList.add('dying')},780)};   // 0.5 s travel + a short delay, then it fades
+  txt.textContent=label;
+  if(xpPrev===null)instant(()=>set(pct));
+  else if(lv>lvPrev){ignite();set(100);setTimeout(()=>{clearTimeout(xpTimer);instant(()=>{glow.classList.remove('on','dying');set(pct)})},540)}   // level up: fill to the end, then start the next level
+  else{if(xp>xpPrev)ignite();set(pct)}
+  xpPrev=xp;lvPrev=lv;
+}
+/* rows that slide closed / grow in need their natural height as a start/end value */
+function armAnim(){document.querySelectorAll('#main .task.collapsing,#main .task.arriving').forEach(el=>{
+  el.style.setProperty('--h',(el.scrollHeight+6)+'px');el.style.setProperty('--g',(parseFloat(getComputedStyle(el.parentElement).rowGap)||0)+'px')})}
+let _lastView=null;   // 6.7.0: for the view:change event
+function render(){
+  const keys=new Set(tasks.map(key));
+  const allV=/^(\w+)\|\*$/.exec(view);   // 6.4.3: '<type>|*' = all tasks of one group (Chores / Treats / Bad Treats)
+  if(!['__sum','__hist','__inv','__codex'].includes(view)&&!keys.has(view)&&!(allV&&catsOf(allV[1]).length))view='__sum';   // __sum = Summary > Tasks, __hist = History, __inv = Inventory
+  const xp=Math.round(tasks.reduce((a,t)=>a+xpOf(t),0));
+  const lv=levelOf(xp),cur=thr(lv),span=Math.max(1,lvlCost(lv));
+  $('#lvl').textContent=lv;
+  {const pct=Math.max(0,Math.min(100,(xp-cur)/span*100));   // fill + 20 dark dividers (every 5%)
+    paintXp(xp,lv,pct,`${xp-cur} / ${span}`)}
+  const dayTasks=days[sel]?tasks.filter(entry):tasks,goodT=dayTasks.filter(t=>t.type!=='bad'),badT=dayTasks.filter(t=>t.type==='bad'),nDone=goodT.filter(dayDone).length;
+  $('#cats').innerHTML=[...new Set(tasks.map(t=>t.category))].map(c=>`<option value="${esc(c)}">`).join('');
+
+  /* left navigation: Summary, then Chores and Treats separated by lines */
+  /* Summary with its drop-down (Tasks / History), shown while a Summary screen is selected */
+  const inSum=['__sum','__hist','__inv','__codex'].includes(view);
+  let nav=`<button class="sumbtn ${inSum?'on':''}" data-v="${inSum?view:'__sum'}" aria-expanded="${inSum}"><span>Summary</span><span class="dd">${inSum?'▾':'▸'}</span></button>`;
+  if(inSum)nav+=`<div class="subnav"><button class="${view==='__sum'?'on':''}" data-v="__sum">Tasks</button><button class="${view==='__hist'?'on':''}" data-v="__hist">History</button><button class="${view==='__inv'?'on':''}" data-v="__inv">Inventory</button><button class="${view==='__codex'?'on':''}" data-v="__codex">Codex</button></div>`;
+  let cats='';   // categories are scrolled separately from the Summary block
+  TYPES.forEach(([ty,label])=>{const cs=catsOf(ty);if(!cs.length)return;
+    cats+=`<div class="navsec"><div class="sechd">${label}</div>`+cs.map(c=>{const k=ty+'|'+c,[d,n]=catStat(ty,c);
+      return `<button class="cat ${k===view?'on':''}" data-v="${esc(k)}"><span>${esc(c)}</span><span class="nc">${d}/${n}</span></button>`}).join('')+'</div>'});
+  if(matchMedia('(max-width:860px)').matches){   /* PHONE menu: Summary only opens/closes its pages; Chores / Treats / Bad Treats = accordion, only the open group shows its (scrollable) categories */
+    const grps=TYPES.filter(([ty])=>catsOf(ty).length).map(([ty,label])=>{let d=0,n=0;catsOf(ty).forEach(c=>{const q=catStat(ty,c);d+=q[0];n+=q[1]});
+      return `<button class="grp ${openGrp===ty?'open':''} ${view.startsWith(ty+'|')?'on':''}" data-g="${ty}" aria-expanded="${openGrp===ty}"><span>${label}</span><span class="nc">${d}/${n}</span><span class="dd">${openGrp===ty?'▾':'▸'}</span></button>`}).join('');
+    const allBtn=openGrp?(()=>{let d=0,n=0;catsOf(openGrp).forEach(c=>{const q=catStat(openGrp,c);d+=q[0];n+=q[1]});return `<button class="cat ${view===openGrp+'|*'?'on':''}" data-v="${openGrp}|*"><span>All</span><span class="nc">${d}/${n}</span></button>`})():'';
+    const catRow=openGrp&&catsOf(openGrp).length?`<div class="navcats">${allBtn}`+catsOf(openGrp).map(c=>{const k=openGrp+'|'+c,[d,n]=catStat(openGrp,c);return `<button class="cat ${k===view?'on':''}" data-v="${esc(k)}"><span>${esc(c)}</span><span class="nc">${d}/${n}</span></button>`}).join('')+`</div>`:'';
+    const taskV=view==='__sum'||(view.includes('|')&&!view.startsWith('_'));   // groups + categories only in the Tasks view and task lists
+    /* 6.5: the four main sections live in the bottom tab bar - the top only holds the Chores / Treats / Bad Treats filter (Tasks only) */
+    $('#nav').innerHTML=taskV?`<div class="navtop"><div class="grprow">${grps}</div></div>${catRow}`:'';$('#nav').classList.toggle('empty',!taskV);
+    const TAB=[['__sum','Tasks','<path d="M4 6.5l1.6 1.6L8.6 5"/><path d="M11.5 6.5H20"/><path d="M4 12.5l1.6 1.6 3-3.1"/><path d="M11.5 12.5H20"/><path d="M4 18.5l1.6 1.6 3-3.1"/><path d="M11.5 18.5H20"/>'],
+      ['__hist','History','<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/>'],
+      ['__inv','Inventory','<path d="M8 8V6.5a4 4 0 0 1 8 0V8"/><rect x="4.5" y="8" width="15" height="12.5" rx="3"/><path d="M4.5 13h15"/><path d="M10.5 13v2h3v-2"/>'],
+      ['__codex','Codex','<path d="M12 6.5c-2-1.6-4.8-2-8-1.5v13c3.2-.5 6-.1 8 1.5 2-1.6 4.8-2 8-1.5V5c-3.2-.5-6-.1-8 1.5z"/><path d="M12 6.5V19.5"/>']];
+    const GEAR='<circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/><circle cx="12" cy="12" r="6"/>',tOpen=!$('#toolsBox').hidden;
+    /* 6.7.2: the 4th tab is "Settings" (gear) on every screen - it opens Tools and keeps the current screen.
+       While Tools is open it turns into "Codex" (book): tapping it then shows the Codex and closes Tools. */
+    $('#tabbar').innerHTML=`<div class="tabpill">`+TAB.map(([v,l,ic])=>{const on=v==='__sum'?taskV:view===v;
+      if(v==='__codex')return `<button class="tab settab ${on?'on':''} ${tOpen?'toolsopen':''}" data-v="${v}" aria-expanded="${tOpen}" aria-label="${tOpen?'Codex':'Settings'}"><span class="ticons"><svg class="i-set" viewBox="0 0 24 24" aria-hidden="true">${GEAR}</svg><svg class="i-cdx" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span class="l-set">Settings</span><span class="l-cdx">${l}</span></button>`;
+      return `<button class="tab ${on?'on':''}" data-v="${v}" aria-current="${on?'page':'false'}"><span class="ticons"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><span>${l}</span></button>`}).join('')+`</div>`}
+  else{$('#nav').innerHTML=`<div class="navtop">${nav}</div><div class="navcats">${cats}</div>`;$('#nav').classList.remove('empty');$('#tabbar').innerHTML=''}
+
+  const colEl=document.querySelector('.col'),sy=window.scrollY,cy=colEl.scrollTop;let h='';
+  const onDay=tasks.filter(t=>entry(t)).sort(byRarList),badDone=onDay.filter(t=>t.type==='bad'&&nextBonus(t)&&!completing.has(t.id));   // completed bad treats are shown inside the Progress Overview box   // only tasks that were part of the selected day's check-in
+  /* "Available today": one collapsible bar per category, with done/total of that category */
+  const folds=(title,l)=>TYPES.map(([ty,label])=>{const cs=catsOf(ty).filter(c=>onDay.some(t=>key(t)===ty+'|'+c));if(!cs.length)return'';
+    const fav=l.filter(t=>t.type===ty&&t.star);
+    return `<div class="hrow"><h3>${title} — ${label}</h3><button class="btn sortbtn" data-a="sort" title="${sortDesc?'Highest rarity first':'Lowest rarity first'} – click to reverse">Sorting ${sortDesc?'↓':'↑'}</button></div>${fav.length?`<div class="list starred">${fav.map(row).join('')}</div>`:''}<div class="list">`+cs.map(c=>{const k=ty+'|'+c,[d,n]=catStat(ty,c),op=openCats.has(k),items=l.filter(t=>key(t)===k&&!t.star),favIn=l.some(t=>key(t)===k&&t.star);
+      return `<div class="catfold ${d>=n?'alldone':''} ${op?'open':''}"><button class="cathead" data-a="cat" data-k="${esc(k)}" aria-expanded="${op}"><span class="cn">${esc(c)}</span><span class="cc">${d}/${n}</span><span class="car">${op?'Hide ▾':'Show ▸'}</span></button>${op?(items.length?`<div class="list">${items.map(row).join('')}</div>`:`<div class="empty">${favIn?'The other open tasks of this category are starred above.':'All goals in this category are reached.'}</div>`):''}</div>`}).join('')+'</div>'}).join('');
+  const grp=(title,l,arr)=>TYPES.map(([ty,label])=>{const o=l.filter(t=>t.type===ty);return o.length?`<h3>${title?title+' — ':''}${label}</h3><div class="list">${o.map(t=>row(t,arr)).join('')}</div>`:''}).join('');
+  if(!tasks.length)h='<div class="empty">No tasks yet. Add one with "+ New task" or open a CSV.</div>';
+  else if(view==='__inv')h=invView();
+  else if(view==='__codex')h=codexView();
+  else if(inSum){
+    h=`<section class="panel"><h2>Progress Overview</h2><div class="pbody">${goodT.length||!badT.length?achBox(nDone,goodT.length):''}${badT.length?achBox(badT.filter(dayDone).length,badT.length,'bad'):''}${badDone.length?`<div class="list">${badDone.map(t=>row(t,true)).join('')}</div>`:''}<div class="foldrow"><button class="btn" data-a="fold" aria-expanded="${catsOpen}">Chores &amp; treats ${catsOpen?'▾':'▸'}</button></div>`;
+    if(catsOpen)TYPES.forEach(([ty,label])=>{const cs=catsOf(ty);if(!cs.length)return;
+      h+=`<div class="secbox"><div class="sechd">${label}</div><div class="grid">`+cs.map(c=>{const[d,n]=catStat(ty,c);
+        return `<div class="crow" data-v="${esc(ty+'|'+c)}">${bar(d,n,'',' ',c)}</div>`}).join('')+'</div></div>'});
+    h+='</div></section>';
+    if(view==='__hist')h=histView(onDay,grp,h);   // 6.5: History = Legacy, Progress Overview, Goals Reached
+    else{
+    const avail=sel===today()?'Available today':'Available on '+fmtDate(sel);
+    if(!days[sel])h+=`<h3>${avail}</h3>`+checkinBox();
+    else{
+      const open=onDay.filter(t=>!nextBonus(t)||completing.has(t.id)||collapsing.has(t.id)),reached=onDay.filter(t=>nextBonus(t)&&!completing.has(t.id)&&t.type!=='bad');
+      if(!open.length)h+=`<h3>${avail}</h3><div class="empty">${sel===today()?'Every task has reached its goal for today. Well done.':'Nothing left to check on this day.'}</div>`;
+      else h+=folds(avail,open);
+      if(reached.length)h+=`<div class="goalgap"></div><section class="panel"><h2>Goals Reached</h2><div class="pbody"><div class="foldrow"><button class="btn" data-a="foldr" aria-expanded="${reachedOpen}">${reachedOpen?'Hide':'Show'} ${reached.length} task${reached.length===1?'':'s'} ${reachedOpen?'▾':'▸'}</button></div>${reachedOpen?grp('',reached,true):''}</div></section>`;
+    }}
+  }else{
+    const ty=view.split('|')[0],c=view.slice(view.indexOf('|')+1),label=TYPES.find(x=>x[0]===ty)[1];
+    if(c==='*'){   /* 6.4.3: all tasks of this group, one block per category */
+      const blocks=catsOf(ty).map(cn=>{const l=onDay.filter(t=>key(t)===ty+'|'+cn);return l.length?`<h3>${esc(cn)} — ${label}</h3><div class="list">${l.map(row).join('')}</div>`:''}).join('');
+      h=days[sel]?(blocks||`<h3>All ${label}</h3><div class="empty">No ${label.toLowerCase()} on this day.</div>`):`<h3>All ${label}</h3>`+checkinBox();
+    }else{
+    const l=onDay.filter(t=>key(t)===view);
+    h=`<h3>${esc(c)} — ${label}</h3>`+(days[sel]?`<div class="list">${l.length?l.map(row).join(''):'<div class="empty">No tasks of this category on this day.</div>'}</div>`:checkinBox());
+  }}
+  if(view!==_lastView){HOOK('view:change',{view,prev:_lastView});_lastView=view}
+  $('#main').innerHTML=h;alignAchBars();armAnim();drawLegacy();fitInv();window.scrollTo(0,sy);colEl.scrollTop=cy;renderCal();HOOK('render',{view});
+}
+document.addEventListener('click',e=>{
+  const sm=e.target.closest('[data-sum]');if(sm){sumOpen=!sumOpen;render();return}
+  const gp=e.target.closest('[data-g]');if(gp){const g=gp.dataset.g;   /* 6.4.3: a group button shows ALL its tasks at once; the category row stays open to filter. Tapping the group you're already in folds the row away. */
+    const pv=view;if(view===g+'|*'&&openGrp===g)openGrp=null;else{openGrp=g;view=g+'|*'}render();if(view!==pv)toTop(false);return}
+  const tb=e.target.closest('#tabbar .tab[data-v="__codex"]');   // 6.7.2: Settings tab - 1st tap opens Tools (same screen), 2nd tap (now "Codex") shows the Codex and closes Tools
+  if(tb){if($('#toolsBox').hidden){setTools(true);return}setTools(false);const pv=view;view='__codex';openGrp=null;render();if(view!==pv)toTop(false);return}
+  if(e.target.closest('#tabbar .tab')&&!$('#toolsBox').hidden)setTools(false);   // any other tab closes Tools
+  const v=e.target.closest('[data-v]');if(v){const pv=view;if(v.dataset.v!==pv&&!$('#toolsBox').hidden)setTools(false);view=v.dataset.v;if(view.includes('|')&&!view.startsWith('_'))openGrp=view.split('|')[0];else openGrp=null;render();if(view!==pv)toTop(false);return}   // 6.4.3: Summary pages fold all categories away; 6.5.4: a new screen starts at the top
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='checkin'){checkIn();return}
+  if(b.dataset.a==='cedit'){openEdit(tasks.find(x=>x.id===b.dataset.id));return}
+  if(b.dataset.a==='cico'){iconTarget=tasks.find(x=>x.id===b.dataset.id);$('#bIcon').onclick();return}
+  if(b.dataset.a==='csort'){codexSort=b.dataset.s;render();return}
+  if(b.dataset.a==='crar'){codexRar=codexRar===b.dataset.r?null:b.dataset.r;render();return}
+  if(b.dataset.a==='cexp'){codexOpen=codexOpen===b.dataset.id?null:b.dataset.id;render();return}
+  if(b.dataset.a==='crset'||b.dataset.a==='cstep'){const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;   // 6.5.2 quick edit in the Codex
+    if(b.dataset.a==='crset')t.rarity=b.dataset.r;else{const f=b.dataset.f;t[f]=Math.max(f==='xp'?0:1,(+t[f]||0)+(+b.dataset.d))}
+    save();render();return}
+  if(b.dataset.a==='cat'){const k=b.dataset.k;openCats.has(k)?openCats.delete(k):openCats.add(k);render();return}
+  if(b.dataset.a==='foldr'){reachedOpen=!reachedOpen;try{localStorage.setItem('ps_reached',reachedOpen?'1':'0')}catch(e){}render();return}
+  if(b.dataset.a==='sort'){sortDesc=!sortDesc;try{localStorage.setItem('ps_sort',sortDesc?'desc':'asc')}catch(e){}render();return}
+  if(b.dataset.a==='fold'){catsOpen=!catsOpen;try{localStorage.setItem('ps_cats',catsOpen?'1':'0')}catch(e){}render();return}
+  const t=tasks.find(x=>x.id===b.closest('.task').dataset.id);
+  if(b.dataset.a==='star'){t.star=t.star?'':1;save();render();toast(t.star?'Starred: '+t.name:'Unstarred: '+t.name);return}
+  if(b.dataset.a==='claim'){b.classList.contains('capped')?replay(t,b.closest('.task'),b):claim(t)}else if(b.dataset.a==='undo')undo(t);else openEdit(t);
+});
+
+/* ===== CODEX (Summary > Codex): every task in one compact, editable table, made for balancing XP ===== */
+/* XP / day = what a task gives when its daily goal is reached (daily goal x XP per check).
+   Bad treats: the XP they keep per day while not completed. Bonus checks are not counted. */
+let codexSort='day',codexRar=null,codexOpen=null;   // codexOpen = id of the task card opened for quick edit   // sort: day | cat | rar | xp (XP / day first since 6.5.1); codexRar = rarity button whose info bubble is open
+const RLABEL={common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'};
+const dayPot=t=>t.type==='bad'?t.xp:t.max_per_day*t.xp;
+function codexView(){
+  const good=tasks.filter(t=>t.type!=='bad'),tot=good.reduce((a,t)=>a+dayPot(t),0),top=Math.max(1,...tasks.map(dayPot));
+  /* average XP/day per rarity (chores + treats): the main hint for a sensible distribution */
+  /* 6.5.1: one colored button per rarity with its task count; tapping it opens a small info bubble (average + total XP / day) */
+  const rinfo=Object.fromEntries(RARITIES.map(r=>{const l=good.filter(t=>t.rarity===r),sum=l.reduce((a,t)=>a+dayPot(t),0);return [r,{n:l.length,sum,avg:l.length?Math.round(sum/l.length):0}]}));
+  if(codexRar&&!rinfo[codexRar].n)codexRar=null;
+  const rbtns=RARITIES.filter(r=>rinfo[r].n).map(r=>`<button class="rbtn ${codexRar===r?'on':''}" data-a="crar" data-r="${r}" style="--rc:var(--rar-${r})" aria-expanded="${codexRar===r}"><span>${RLABEL[r]}</span><small>(${rinfo[r].n})</small></button>`).join('');
+  const rbub=codexRar?(()=>{const i=rinfo[codexRar];return `<div class="rbub" style="--rc:var(--rar-${codexRar})"><div><b>${RLABEL[codexRar]}</b> · ${i.n} task${i.n===1?'':'s'}</div><span>Average <b class="xpy">${i.avg} XP</b> per day</span><span>Together <b class="xpy">${i.sum} XP</b> per day${tot?` (${Math.round(i.sum/tot*100)}%)`:''}</span></div>`})():'';
+  const lvNow=levelOf(Math.round(tasks.reduce((a,t)=>a+xpOf(t),0)));
+  const sorts={cat:(a,b)=>a.category.localeCompare(b.category)||byRar(b,a),day:(a,b)=>dayPot(b)-dayPot(a),rar:(a,b)=>byRar(b,a)||dayPot(b)-dayPot(a),xp:(a,b)=>b.xp-a.xp};
+  const sb=(k,l)=>`<button class="btn ${codexSort===k?'on':''}" data-a="csort" data-s="${k}">${l}</button>`;
+  let h=`<section class="panel codex"><h2>Codex</h2><div class="pbody">
+    <div class="ctiles"><div class="ctile"><small>Perfect day</small><b class="xpy">${tot} XP</b><span>all daily goals reached</span></div>
+      <div class="ctile"><small>Level ${lvNow}</small><b>${lvlCost(lvNow)} XP</b><span>to reach level ${lvNow+1}</span></div></div>
+    <div class="cgrp"><div class="clbl">Rarities <small>· tap for XP / day</small></div><div class="rbtns">${rbtns}</div>${rbub}</div>
+    <div class="cgrp"><div class="clbl">Sort by</div><div class="csorts">${sb('day','XP / day')}${sb('cat','Category')}${sb('rar','Rarity')}${sb('xp','XP / check')}</div></div>`;
+  /* 6.5.2: one compact card per task - closed: chips + XP / day bar; tap ▾ to edit in place (rarity row, steppers: goal ±1, XP ±10, or type any value) */
+  TYPES.forEach(([ty,label])=>{const l=tasks.filter(t=>t.type===ty).sort(sorts[codexSort]);if(!l.length)return;
+    let pc=null;   // 6.5.3: sorted by category -> small category heading with a dividing line before each group
+    h+=`<h3>${label} <small>${l.length}</small></h3><div class="clist">`+l.map(t=>{const cd=codexSort==='cat'&&t.category!==pc?`<div class="ccat"><span>${esc(t.category)}</span></div>`:'';pc=t.category;return cd+card(t)}).join('')+'</div>';
+    function card(t){const p=dayPot(t),pct=ty==='bad'?'':tot?Math.round(p/tot*1000)/10+'%':'',op=codexOpen===t.id;
+      const step=(f,d,v,min,lbl)=>`<div class="cf"><label>${lbl}</label><div class="cstep"><button data-a="cstep" data-id="${esc(t.id)}" data-f="${f}" data-d="${-d}" aria-label="${lbl} minus ${d}">−</button><input type="number" inputmode="numeric" min="${min}" data-f="${f}" value="${v}" aria-label="${lbl}"><button data-a="cstep" data-id="${esc(t.id)}" data-f="${f}" data-d="${d}" aria-label="${lbl} plus ${d}">+</button></div></div>`;
+      return `<div class="ccard orow rarity-${t.rarity} ${op?'open':''}" data-id="${esc(t.id)}">
+        <div class="ctop"><button class="cico" data-a="cico" data-id="${esc(t.id)}" title="Choose another icon"><div class="ico">${icon(t)}</div></button>
+          <div class="cname"><span class="cn1"><span class="tc-${RTAG[t.rarity]}">${esc(t.name)}</span>${t.star?'<span class="cstar">★</span>':''}</span><small>${esc(t.category)} · ${label.replace(/s$/,'')}</small></div>
+          <button class="btn cexp" data-a="cexp" data-id="${esc(t.id)}" aria-expanded="${op}" aria-label="${op?'Close':'Quick edit'}">${op?'▴':'▾'}</button></div>
+        ${op?`<div class="cedgrid">
+            <div class="cf cfull"><label>Rarity</label><div class="crseg">${RARITIES.map(r=>`<button class="${r===t.rarity?'on':''}" data-a="crset" data-id="${esc(t.id)}" data-r="${r}" style="--rc:var(--rar-${r})">${{common:'Com',uncommon:'Unc',rare:'Rare',epic:'Epic',legendary:'Leg'}[r]}</button>`).join('')}</div></div>
+            ${step('max_per_day',1,t.max_per_day,1,'Daily goal')}${step('xp',10,t.xp,0,'XP / check')}
+          </div>`:`<div class="cchips"><span class="chip rar" style="--rc:var(--rar-${t.rarity})">${RLABEL[t.rarity]}</span><span class="chip"><b>${t.max_per_day}×</b> per day</span><span class="chip"><b>${t.xp}</b> XP / check</span></div>`}
+        <div class="cxp"><div class="cbar"><i style="width:${p/top*100}%"></i></div><div class="cxpl"><span><b>${p} XP</b> ${ty==='bad'?'kept per day':'per day'}</span><span>${pct?pct+' of perfect day':''}</span></div></div>
+        ${op?`<div class="cfoot"><small>Saved on every change</small><button class="btn" data-a="cedit" data-id="${esc(t.id)}">All settings ✎</button></div>`:''}
+      </div>`}});
+  return h+`<p class="chartnote">Changes are saved right away. Tap an icon to pick a new image, ▾ to edit a task here. XP steps by 10 - tap the number to type an exact value.</p></div></section>`;
+}
+/* inline edits in the Codex table */
+$('#main').addEventListener('change',e=>{const f=e.target.dataset.f,row=e.target.closest('.orow');if(!f||!row)return;
+  const t=tasks.find(x=>x.id===row.dataset.id);if(!t)return;
+  if(f==='rarity')t.rarity=RARITIES.includes(e.target.value)?e.target.value:t.rarity;
+  else t[f]=Math.max(f==='xp'?0:1,num(e.target.value,t[f]));
+  save();render();toast(t.name+' updated')});
+
+/* ===== INVENTORY (Summary > Inventory) ===== */
+/* Every chore/treat that reached its daily goal on at least one day becomes an item.
+   Sorted from legendary down to common. The counter (bottom right) = number of days it was completed, shown from 2 on. Empty slots fill up the grid. */
+const INV_COLS=10;
+const doneDays=t=>Object.values(days).filter(d=>d[t.id]&&d[t.id].count>=t.max_per_day).length;
+function invView(){   /* 6.3: one empty slot per task never completed yet (no padding rows) + "Still to find" list below - both rebuilt from the task list on every render, so new tasks show up at once */
+  const all=tasks.filter(t=>t.type!=='bad').map(t=>[t,doneDays(t)]);
+  const items=all.filter(x=>x[1]>0).sort((a,b)=>byRar(b[0],a[0]));   // inventory: legendary first, common last
+  const miss=all.filter(x=>!x[1]).map(x=>x[0]).sort((a,b)=>byRar(b,a)||(a.category||'').localeCompare(b.category||'')||a.name.localeCompare(b.name));
+  const total=items.reduce((a,x)=>a+x[1],0);
+  const cells=items.map(([t,n])=>`<div class="slot rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div>${n>1?`<b class="cnt">${n}</b>`:''}</div>`).join('')
+    +'<div class="slot empty"></div>'.repeat(miss.length);
+  const found=all.length?Math.round(items.length/all.length*100):0;
+  const list=miss.map(t=>`<div class="missrow"><div class="slot missing rarity-${t.rarity}${tipSel===t.id?' sel':''}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div>${t.star?'<i class="mstar">★</i>':''}</div>
+      <div class="mtxt"><b>${esc(t.name)}${t.star?' <span class="cstar">★</span>':''}</b><small>${esc(t.category||'')} · ${t.type==='treat'?'Treat':'Chore'} · ${t.rarity[0].toUpperCase()+t.rarity.slice(1)}</small></div></div>`).join('');
+  return `<section class="panel inv"><h2>Inventory</h2><div class="pbody"><div class="invgrid" style="--inv-cols:${INV_COLS}">${cells}</div>
+    <p class="chartnote">${items.length?`${items.length} of ${all.length} items found (${found}%) · completed ${total} time${total===1?'':'s'} in total`:'No completed tasks yet. Reach a daily goal to get your first item.'}</p></div></section>
+    ${miss.length?`<section class="panel inv missing-panel"><h2>Still to find · ${miss.length}</h2><div class="pbody"><div class="misslist">${list}</div>
+      <p class="chartnote">Reach a task's daily goal once and it moves into the inventory.</p></div></section>`:''}`;
+}
+
+/* ===== HISTORY (Summary > History) ===== */
+/* "Legacy" box: achieved goals of 7 days, from the day after the displayed day (tomorrow) backwards, as a line graph. Days without a check-in show a hollow dot at 0. */
+let legacyPts=[];
+function histView(onDay,grp,ov=''){   // ov = the Progress Overview panel, shown right below Legacy   // grp = the render helper that lists tasks grouped by Chores / Treats
+  legacyPts=[];const end=addDays(sel,1);for(let i=6;i>=0;i--){const k=addDays(end,-i),d=days[k],lv=dayLevel(k);
+    legacyPts.push({k,n:d?tasks.filter(t=>d[t.id]&&t.type!=='bad'&&d[t.id].count>=t.max_per_day).length:null,b:d?tasks.filter(t=>d[t.id]&&t.type==='bad'&&d[t.id].count>=t.max_per_day).length:null,rar:lv?lv.rar:'common',full:lv?lv.full:false})}
+  const reached=onDay.filter(t=>t.type!=='bad'&&dayDone(t));
+  let h=`<section class="panel legacy"><h2>Legacy</h2><div class="pbody"><div class="chart" id="legacy"></div><p class="chartnote">Achieved goals per day (red line: bad treats completed) · ${esc(fmtDate(addDays(sel,-5)))} – ${esc(fmtDate(addDays(sel,1)))} · click a dot to open that day</p></div></section>`+ov;
+  h+=`<section class="panel"><h2>Goals Reached</h2><div class="pbody">`+(!days[sel]?`<div class="empty">No record for ${esc(fmtDate(sel))}.</div>`:reached.length?`<div class="foldrow"><button class="btn" data-a="foldr" aria-expanded="${reachedOpen}">${reachedOpen?'Hide':'Show'} ${reached.length} task${reached.length===1?'':'s'} ${reachedOpen?'▾':'▸'}</button></div>${reachedOpen?grp('',reached,true):''}`:'<div class="empty">No goals reached on this day.</div>')+'</div></section>';
+  return h;
+}
+function drawLegacy(){
+  const el=$('#legacy');if(!el||!legacyPts.length)return;
+  const W=Math.max(320,el.clientWidth),H=240,pl=40,pr=24,pt=30,pb=38,P=legacyPts;
+  const top=Math.max(1,...P.map(p=>Math.max(p.n||0,p.b||0))),step=Math.max(1,Math.ceil(top/5)),ymax=Math.ceil(top/step)*step;
+  const x=i=>pl+i*(W-pl-pr)/(P.length-1),y=v=>pt+(H-pt-pb)*(1-v/ymax);
+  let g='';for(let v=0;v<=ymax;v+=step)g+=`<line class="lg-grid" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text class="lg-ax" x="${pl-10}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  /* line + area only between checked-in days (a gap where a day has no record) */
+  let line='',area='',seg=[];
+  const flush=()=>{if(seg.length>1){const d=seg.map((q,j)=>(j?'L':'M')+q.join(',')).join('');line+=`<path class="lg-line" d="${d}"/><path class="lg-hi" d="${d}"/>`;area+=`<path class="lg-area" d="${d}L${seg[seg.length-1][0]},${y(0)}L${seg[0][0]},${y(0)}Z"/>`}seg=[]};
+  P.forEach((p,i)=>{if(p.n===null)flush();else seg.push([x(i),y(p.n)])});flush();
+  /* second line: bad treats completed per day. Masked colour: dark grey on days with 0, red on days with 1 or more (the colour blends along the line between two days) */
+  let bl='',bseg=[],stops='';const span=Math.max(1,W-pl-pr);
+  P.forEach((p,i)=>{if(p.b!==null)stops+=`<stop offset="${((x(i)-pl)/span).toFixed(4)}" style="stop-color:var(${p.b>=1?'--lg-bad':'--lg-bad0'})"/>`});
+  const bflush=()=>{if(bseg.length>1)bl+=`<path class="lg-bline" d="${bseg.map((q,j)=>(j?'L':'M')+q.join(',')).join('')}"/>`;bseg=[]};
+  P.forEach((p,i)=>{if(p.b===null)bflush();else bseg.push([x(i),y(p.b)])});bflush();
+  const dots=P.map((p,i)=>{const lab=pd(p.k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}),cur=p.k===sel;
+    return `<g class="lg-pt ${cur?'cur':''}" data-d="${p.k}"><title>${esc(fmtDate(p.k))}: ${p.n===null?'no record':p.n+' achieved goal'+(p.n===1?'':'s')+' · '+p.b+' bad treat'+(p.b===1?'':'s')}</title><rect x="${x(i)-20}" y="${pt-20}" width="40" height="${H-pt+20}" fill="transparent"/>`
+      +(p.n===null?`<circle class="lg-none" cx="${x(i)}" cy="${y(0)}" r="5"/>`:`<circle class="lg-dot rar-${p.full?p.rar:'common'}" cx="${x(i)}" cy="${y(p.n)}" r="${cur?8:6}"/><text class="lg-val" x="${x(i)}" y="${y(p.n)-14}" text-anchor="middle">${p.n}</text>`)
+      +(p.b===null?'':`<circle class="lg-bdot ${p.b>=1?'hit':''}" cx="${x(i)}" cy="${y(p.b)}" r="4"/>`+(p.b>=1?`<text class="lg-bval" x="${x(i)}" y="${y(p.b)+20}" text-anchor="middle">${p.b}</text>`:''))
+      +`<text class="lg-day" x="${x(i)}" y="${H-12}" text-anchor="middle">${esc(lab)}</text></g>`}).join('');
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Achieved goals, last 7 days"><defs><linearGradient id="lgfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lg-s1"/><stop offset="1" class="lg-s2"/></linearGradient><linearGradient id="lgbad" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0">${stops}</linearGradient></defs>${g}${area}${bl}${line}${dots}</svg>`;
+}
+window.addEventListener('resize',drawLegacy);
+
+/* ===== TOOLTIP ===== */
+const tip=$('#tip');
+let tipFor=null,tipSel=null,tipPinned=false;
+const hideTip=()=>{tip.style.display='none';tipFor=null;tipPinned=false;if(tipSel){tipSel=null;document.querySelectorAll('.slot.missing.sel').forEach(x=>x.classList.remove('sel'))}};
+/* 6.4.2: the star in the tooltip of a "Still to find" item */
+tip.addEventListener('click',e=>{const b=e.target.closest('.tipstar');if(!b)return;e.stopPropagation();
+  const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;t.star=t.star?'':1;save();render();
+  b.classList.toggle('on',!!t.star);b.textContent=t.star?'★':'☆';b.setAttribute('aria-pressed',!!t.star);b.title=(t.star?'Unstar':'Star')+': starred tasks stay on top of Available today';
+  tipFor=document.querySelector(`.slot.missing[data-id="${CSS.escape(t.id)}"]`)||tipFor;
+  toast(t.star?'Starred: '+t.name+' - on top of Available today':'Unstarred: '+t.name)});
+const tipAt=e=>{
+  const r=e.target.closest('.ico')?.closest('.task,.slot,.orow');   /* tooltip only over the icon (incl. its border) */
+  if(!r){tip.style.display='none';return}
+  const t=tasks.find(x=>x.id===r.dataset.id);
+  if(!t&&r.classList.contains('achbox')){   // Achieved Goals icon: XP gained on the displayed day
+    tip.className='';tip.innerHTML=`<h4>Achieved Goals</h4><p>XP gained: <span class="xp">${dayXp(sel)} XP</span></p>${sel===today()?'':`<small>${esc(fmtDate(sel))}</small>`}`;
+    tip.style.display='block';tip.style.left=Math.min(e.clientX+16,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8)+'px';return}
+  if(!t){tip.style.display='none';return}
+  tip.innerHTML=`<h4>${esc(t.name)}</h4><p>${fmt(t.description||'')||'No description yet.'}</p><div class="tipxp">${t.type==='bad'?`${t.xp} XP kept while not completed`:`${dayPot(t)} XP each${r.classList.contains('slot')?` <span class="xptot">[${dayPot(t)*doneDays(t)} XP total]</span>`:''}`}</div><small>${t.type==='bad'?`Bad treat · goal ${t.max_per_day}/day<br>Completed on ${Object.values(days).filter(d=>d[t.id]&&d[t.id].count>=t.max_per_day).length} days`:`Daily goal ${t.max_per_day} · up to ${dmax(t)}/day<br>Long-term: ${prog(t)}/${t.goal} goal checks · ${allChecks(t)} checks in total`}</small>`;
+  tip.className='rarity-'+t.rarity;   // headline in the task's rarity color
+  if(r.classList.contains('missing')){   /* 6.4.2: "Still to find" - star button top right: starred tasks stay on top of Available today */
+    tip.insertAdjacentHTML('afterbegin',`<button class="tipstar ${t.star?'on':''}" data-id="${esc(t.id)}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button>`);
+    tip.classList.add('pin');tipSel=t.id;document.querySelectorAll('.slot.missing.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}
+  tip.style.display='block';
+  tip.style.left=Math.min(e.clientX+16,innerWidth-tip.offsetWidth-8)+'px';
+  tip.style.top=Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8)+'px';
+};
+if(matchMedia('(hover:hover)').matches){
+  $('#main').addEventListener('mousemove',e=>{if(!tipPinned)tipAt(e)});$('#main').addEventListener('mouseleave',()=>{if(!tipPinned)hideTip()});
+  /* 6.4.2 mouse: a click on a "Still to find" icon keeps its tooltip open (so the star can be clicked); click anywhere else to close */
+  document.addEventListener('click',e=>{if(e.target.closest('#tip'))return;const r=e.target.closest('#main .ico')?.closest('.slot.missing');
+    if(r&&!(tipPinned&&tipFor===r)){tipPinned=false;tipAt(e);tipPinned=true;tipFor=r}else if(tipPinned)hideTip()},true)}
+else{   // touch: tap an icon to show its tooltip, tap it again or anywhere else to hide it
+  document.addEventListener('click',e=>{if(e.target.closest('#tip'))return;const r=e.target.closest('#main .ico')?.closest('.task,.slot,.orow');
+    if(r&&tipFor===r){hideTip();return}
+    if(r){tipAt(e);tipFor=tip.style.display==='block'?r:null}else hideTip()},true);
+  addEventListener('scroll',hideTip,true)}
+
+/* ===== EDIT DIALOG ===== */
+function openEdit(t,tpl){   /* tpl (used by the Duplicate button in this window): pre-fills a NEW task with the settings of another one */
+  editing=t||null;$('#dt').textContent=t?'Edit task':'New task';$('#bDel').style.visibility=t?'visible':'hidden';$('#bDup').style.display=t?'':'none';
+  const vt=view.startsWith('__')?'chore':view.split('|')[0],vc=view.startsWith('__')||view.endsWith('|*')?'':view.slice(view.indexOf('|')+1);
+  const d=t||tpl||{type:vt,category:vc,icon:'⭐',rarity:'common',goal:10,max_per_day:1,daily_max:0,xp:10,start_progress:0,name:'',description:''};
+  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();
+}
+/* ----- "Count from yesterday" (6.1): a new task normally starts today; ticked, it also joins yesterday's record,
+   so you can still check it for yesterday. Also offered when editing a task that is missing from yesterday. ----- */
+const yday=()=>addDays(today(),-1);
+function setupYday(t){const y=yday(),rec=days[y],row=$('#ydayRow'),cb=$('#f_yday');cb.checked=false;
+  const show=t?!!(rec&&!rec[t.id]):true;   // editing: only if yesterday is checked in and this task isn't in it yet
+  row.style.display=show?'':'none';
+  $('#ydayHint').textContent=rec?'- adds it to '+fmtDate(y)+' with 0 checks':'- '+fmtDate(y)+' is not checked in yet; it will be included when you check in'}
+function applyYday(t){if(!$('#f_yday').checked)return;const y=yday();if(days[y]&&!days[y][t.id]){days[y][t.id]=mk(t);toast('Added to '+fmtDate(y))}}
+/* ----- task window helpers ----- */
+const RTAG={common:'c',uncommon:'uc',rare:'r',epic:'e',legendary:'l'};   // rarity -> description color class
+/* category drop-down: categories of the chosen type with their number of tasks, plus "+ New category…" */
+function fillCats(cur){
+  const ty=$('#f_type').value,cnt={};tasks.filter(t=>t.type===ty).forEach(t=>cnt[t.category]=(cnt[t.category]||0)+1);
+  const names=Object.keys(cnt),sel=$('#f_catsel'),inp=$('#f_category');
+  sel.innerHTML=names.map(c=>`<option value="${esc(c)}">${esc(c)}  (${cnt[c]})</option>`).join('')+'<option value="__new">+ New category…</option>';
+  if(cur&&names.includes(cur)){sel.value=cur;inp.value=cur;inp.hidden=true}
+  else if(cur||!names.length){sel.value='__new';inp.value=cur||'';inp.hidden=false}
+  else{sel.value=names[0];inp.value=names[0];inp.hidden=true}
+}
+$('#f_catsel').onchange=e=>{const v=e.target.value,inp=$('#f_category');if(v==='__new'){inp.value='';inp.hidden=false;inp.focus()}else{inp.value=v;inp.hidden=true}};
+$('#f_type').onchange=()=>fillCats($('#f_category').value.trim());
+/* "New task [Name]" in the rarity color */
+function updTitle(){const n=$('#f_name').value.trim();$('#dtName').innerHTML=n?`<span class="tc-${RTAG[$('#f_rarity').value]}">[${esc(n)}]</span>`:''}
+/* small icon preview next to the icon field */
+function updIco(){const v=$('#f_icon').value.trim(),b=$('#icoPrev');b.style.borderColor=`var(--rar-${$('#f_rarity').value})`;
+  b.innerHTML=/\.(png|jpe?g|gif|webp|svg)$/i.test(v)?`<img src="${esc(v)}" alt="" onerror="this.outerHTML='<span title=&quot;Image not found&quot;>?</span>'">`:`<span>${esc(v)}</span>`}
+$('#f_name').oninput=updTitle;$('#f_rarity').onchange=()=>{updTitle();updIco()};$('#f_icon').oninput=updIco;
+function dlgSetup(d){fillCats(d.category||'');updTitle();updIco();$('#moreSet').open=false}
+/* "Choose…": file dialog for the icon. The browser only tells the file name, so it is saved as icons/<name>
+   (pick files that sit directly in the icons folder). */
+let iconTarget=null,pickField=null;   // Codex: the picked icon goes straight into that task; Settings: into that field
+async function pickedIcon(name){if(pickField){pickField.value=name;pickField=null;return}if(iconTarget){iconTarget.icon='icons/'+name;iconTarget=null;save();render();toast('Icon changed');return}$('#f_icon').value='icons/'+name;updIco()}
+$('#bIcon').onclick=async()=>{
+  if(window.showOpenFilePicker){try{const[h]=await showOpenFilePicker({id:'icons',types:[{description:'Images',accept:{'image/*':['.png','.jpg','.jpeg','.gif','.webp','.svg']}}]});pickedIcon(h.name)}catch(e){iconTarget=null;pickField=null}return}
+  $('#iconFile').click();
+};
+$('#iconFile').onchange=e=>{const f=e.target.files[0];if(f)pickedIcon(f.name);e.target.value=''};
+/* color tags in the description: click wraps the selected text */
+document.querySelectorAll('.colpop [data-tag]').forEach(b=>b.onclick=()=>{const ta=$('#f_description'),k=b.dataset.tag,a=ta.selectionStart,z=ta.selectionEnd,txt=ta.value.slice(a,z)||'text';
+  ta.setRangeText(`<${k}>${txt}</${k}>`,a,z,'select');ta.focus()});
+$('#bNew').onclick=()=>openEdit(null);
+
+$('#bReset').onclick=()=>{
+  if(!confirm('Reset ALL progress? This deletes every day record and sets starting progress to 0. Tasks stay. Linked CSV files are overwritten.'))return;
+  days={};tasks.forEach(t=>t.start_progress=0);
+  save();render();toast('All progress reset');
+};
+$('#bResetDay').onclick=()=>{
+  if(!days[sel]){toast('No record for this day');return}
+  if(!confirm('Reset all checks on '+fmtDate(sel)+' to zero? The day stays checked in; other days are not touched.'))return;
+  Object.values(days[sel]).forEach(e=>e.count=0);
+  save();render();toast('Day reset');
+};
+$('#bCancel').onclick=()=>$('#dlg').close();
+$('#bOk').onclick=()=>{
+  const v={};FIELDS.forEach(f=>v[f]=$('#f_'+f).value);
+  if(!v.name.trim())return $('#f_name').focus();
+  if(editing){Object.assign(editing,norm({...editing,...v}));applyYday(editing)}
+  else{const t=norm(v);tasks.push(t);if(days[today()])days[today()][t.id]=mk(t);applyYday(t);view=key(t)}   // new task joins today's record if today is checked in (+ yesterday's, if ticked)
+  $('#dlg').close();save();render();
+};
+/* Duplicate (all devices since 6.2 / 5.5.0) = close this window and open a NEW task pre-filled with this task's saved settings */
+$('#bDup').onclick=()=>{const s=editing;if(!s)return;$('#dlg').close();openEdit(null,{...s,name:s.name+' (copy)'})};
+$('#bDel').onclick=()=>{if(editing&&confirm('Delete "'+editing.name+'"? Its old day records stay in days.csv.')){tasks=tasks.filter(t=>t!==editing);$('#dlg').close();save();render()}};
+
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.style.opacity=0,1600);setTimeout(()=>d.remove(),2100)}
+
+/* ===== XP SCALING DIALOG ===== */
+const readScale=()=>({start:Math.max(1,num($('#f_sstart').value,DEF_SCALE.start)),step:Math.max(0,parseFloat($('#f_sstep').value)||0),grow:Math.min(3,Math.max(1,parseFloat($('#f_sgrow').value)||1)),round:Math.max(1,num($('#f_sround').value,10))});
+const putScale=z=>{$('#f_sstart').value=z.start;$('#f_sstep').value=z.step;$('#f_sgrow').value=z.grow;$('#f_sround').value=z.round};
+function drawPrev(){
+  const z=readScale(),c=costs(z,10);let t=0;
+  let h='<table class="prev"><tr><th>Level</th><th>Cost of this level</th><th>Extra vs. previous</th><th>Total XP at start</th></tr>';
+  c.forEach((x,i)=>{h+=`<tr><td>${i+1} → ${i+2}</td><td>${x}</td><td>${i?'+'+(x-c[i-1]):'–'}</td><td>${t}</td></tr>`;t+=x});
+  $('#sprev').innerHTML=h+'</table>';
+}
+/* settings window: one section per box (Achieved Goals, Bad Treats) */
+const ACH_STATES=['none','common','uncommon','rare','epic','legendary'],STATE_LABEL={none:'No goals',common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'};
+$('#setbody').innerHTML=Object.entries(SETKINDS).map(([k,o])=>`<section class="setsec"><h4>${o.name} box</h4>
+  <p class="note">The <b>${o.name}</b> box on the summary page counts the tasks that reached their daily goal and compares them with a fixed number. Use 0 to use the number of tasks of the day instead.</p>
+  <label>Daily goal target (number of goals per day)<input id="f_${k}_target" type="number" min="0" step="1"></label>
+  <div class="fld"><div class="lblrow">Icon – default (emoji, or an image file name from icons/rarity/, e.g. t.png)</div><div class="iconrow"><input id="f_${k}_icon" type="text" autocapitalize="off" autocomplete="off"><button type="button" class="btn" data-pick="f_${k}_icon">Choose…</button></div></div>
+  <p class="note">Optional icon per state (file names from icons/rarity/); an empty field uses the default icon. <b>No goals</b> = nothing done yet, <b>Common</b> = some done but below the target, then target reached (+1 rare, +2 epic, +3 or more legendary).</p>
+  <div class="g3 stateicons">${ACH_STATES.map(x=>`<div class="fld"><div class="lblrow">${STATE_LABEL[x]}</div><div class="iconrow"><input id="f_${k}_i_${x}" type="text" placeholder="file.png" autocapitalize="off" autocomplete="off"><button type="button" class="btn" data-pick="f_${k}_i_${x}" title="Choose an image">…</button></div></div>`).join('')}</div></section>`).join('')
+  +`<section class="setsec"><h4>Sound</h4>
+  <p class="note">Changes apply right away.</p>
+  <label class="sndrow">Sound<select id="f_snd_on"><option value="1">On</option><option value="0">Off</option></select></label>
+  <label class="sndrow">Volume <b id="o_snd_volume"></b><input id="f_snd_volume" type="range" min="0" max="100" step="1"></label>
+  <label class="sndrow">Muffle (softer, like through a blanket) <b id="o_snd_muffle"></b><input id="f_snd_muffle" type="range" min="0" max="100" step="1"></label>
+  <label class="sndrow">Room <b id="o_snd_room"></b><input id="f_snd_room" type="range" min="0" max="100" step="1"></label>
+  <div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="bSndTest">Play a 4-check task</button></div></section>`;
+/* sound settings: read from / written to sounds.js right away (kept in this browser) */
+const SNDF=['volume','muffle','room'];
+function sndFill(){const s=window.ProgressionSound?ProgressionSound.settings():{volume:.75,muffle:.5,room:.25,muted:false};
+  $('#f_snd_on').value=s.muted?'0':'1';SNDF.forEach(k=>{$('#f_snd_'+k).value=Math.round(s[k]*100);$('#o_snd_'+k).textContent=Math.round(s[k]*100)+'%'})}
+SNDF.forEach(k=>$('#f_snd_'+k).oninput=e=>{$('#o_snd_'+k).textContent=e.target.value+'%';SND('settings',{[k]:e.target.value/100})});
+$('#f_snd_on').onchange=e=>SND('settings',{muted:e.target.value==='0'});
+let sndTest=[];
+$('#bSndTest').onclick=()=>{sndTest.forEach(clearTimeout);sndTest=[1,2,3,4].map((c,i)=>setTimeout(()=>SND('check',c,4),i*1000))};
+/* "Choose…" in Settings: only the file name is filled in (the app looks in icons/rarity/ first, then icons/) */
+document.querySelectorAll('#setbody [data-pick]').forEach(b=>b.onclick=()=>{pickField=$('#'+b.dataset.pick);$('#bIcon').onclick()});
+$('#bSettings').onclick=()=>{Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#setdlg').showModal()};
+$('#setCancel').onclick=()=>$('#setdlg').close();
+$('#setOk').onclick=()=>{Object.entries(SETKINDS).forEach(([k,o])=>{const c=settings[k];c.target=Math.max(0,Math.floor(+$('#f_'+k+'_target').value)||0);c.icon=$('#f_'+k+'_icon').value.trim()||o.def;c.icons={};ACH_STATES.forEach(x=>{const v=$('#f_'+k+'_i_'+x).value.trim();if(v)c.icons[x]=v})});
+  try{localStorage.setItem('ps_settings',JSON.stringify({dailyTarget:settings.ach.target,achIcon:settings.ach.icon,achIcons:settings.ach.icons,bad:{dailyTarget:settings.bad.target,icon:settings.bad.icon,icons:settings.bad.icons}}))}catch(e){}$('#setdlg').close();render();toast('Settings saved')};
+$('#bScale').onclick=()=>{putScale(scale);drawPrev();$('#sdlg').showModal()};
+['#f_sstart','#f_sstep','#f_sgrow','#f_sround'].forEach(k=>$(k).oninput=drawPrev);
+$('#sDefault').onclick=()=>{putScale(DEF_SCALE);drawPrev()};
+$('#sCancel').onclick=()=>$('#sdlg').close();
+$('#sOk').onclick=()=>{scale=readScale();try{localStorage.setItem('ps_scale2',JSON.stringify(scale))}catch(e){}$('#sdlg').close();render();toast('XP scaling updated')};
+
+/* ===== TOOLS AREA (collapsible) ===== */
+function setTools(o){$('#toolsBox').hidden=!o;{const ta=$('#bTools .ta');if(ta)ta.textContent=o?' ▾':' ▸'}   /* 6.5.4: only the arrow changes - replacing the whole label detached the tapped element and closed the menu again */
+  $('#bTools').setAttribute('aria-expanded',o);{const ct=document.querySelector('#tabbar .tab.settab');if(ct){ct.classList.toggle('toolsopen',o);ct.setAttribute('aria-expanded',o);ct.setAttribute('aria-label',o?'Codex':'Settings')}}try{localStorage.setItem('ps_tools',o?'1':'0')}catch(e){}}
+$('#bTools').onclick=()=>setTools($('#toolsBox').hidden);
+$('#toolsBox').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#bOpen'))setTimeout(()=>setTools(false),0)});
+document.addEventListener('click',e=>{if(!$('#toolsBox').hidden&&!e.target.closest('.navtools')&&!e.target.closest('#tabbar .tab[data-v="__codex"]'))setTools(false)});
+
+/* ===== CALENDAR ===== */
+function renderCal(){
+  let h=`<button class="navbtn" data-c="prev" title="Previous day" aria-label="Previous day">&#9666;&#xFE0E;</button><button class="datepill" data-c="toggle" title="Pick a date">${fmtDate(sel)}</button><button class="navbtn" data-c="next" title="Next day" aria-label="Next day">&#9656;&#xFE0E;</button>`;
+  if(calOpen){
+    const m=pd(calMonth),y=m.getFullYear(),mo=m.getMonth(),lead=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
+    h+=`<div class="cal-pop"><div class="cal-hd"><button class="btn" data-c="mprev">‹</button><span>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span><button class="btn" data-c="mnext">›</button></div><div class="cal-grid">`
+      +['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(lead);
+    for(let d=1;d<=dim;d++){const k=ds(new Date(y,mo,d,12));
+      const lv=dayLevel(k);
+      h+=`<button data-d="${k}" class="${lv?'rarity-'+lv.rar+(lv.full?' done ':' '):''}${k===today()?'today ':''}${k===sel?'sel':''}">${d}</button>`}
+    h+='</div><div class="cal-foot"><button class="btn" data-c="today">Today</button></div></div>';
+  }
+  $('#cal').innerHTML=h;
+}
+document.addEventListener('click',e=>{
+  const dd=e.target.closest('[data-d]'),c=e.target.closest('[data-c]');
+  if(dd){sel=dd.dataset.d;calOpen=false;render();return}
+  if(c){const a=c.dataset.c;
+    if(a==='prev')sel=addDays(sel,-1);
+    else if(a==='next')sel=addDays(sel,1);
+    else if(a==='today'){sel=today();calOpen=false}
+    else if(a==='toggle'){calOpen=!calOpen;calMonth=sel.slice(0,8)+'01'}
+    else{const m=pd(calMonth);calMonth=ds(new Date(m.getFullYear(),m.getMonth()+(a==='mnext'?1:-1),1,12))}
+    render();return}
+  if(calOpen&&!e.target.closest('.cal')){calOpen=false;renderCal()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&calOpen){calOpen=false;renderCal()}});
+
+/* ===== INVENTORY: as many slots per row as fit ===== */
+function fitInv(){}   /* 6.3: no padding rows any more - the empty slots are exactly the tasks never completed (kept as hook for render) */
+window.addEventListener('resize',fitInv);
+/* ===== SWIPE (phone only): left = next day, right = previous day ===== */
+{let sx=0,sy0=0,ok=false;const m=$('#main');
+  m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy0=t.clientY;ok=innerWidth<=860&&e.touches.length===1&&!calOpen&&sx>24&&sx<innerWidth-24&&!e.target.closest('input,select,textarea,.invgrid')},{passive:true});
+  m.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy0;
+    if(Math.abs(dx)>80&&Math.abs(dy)<45){sel=addDays(sel,dx<0?1:-1);hideTip();render()}},{passive:true});}
+
+/* ===== phone: keep the menu rows where they were scrolled, and bring the selected chip into view ===== */
+{const r0=render;render=function(){const q=x=>document.querySelector(x),a=q('.navtop')?.scrollLeft||0,b=q('.navcats')?.scrollLeft||0;r0();
+  if(innerWidth>860)return;
+  [['.navtop',a],['.navcats',b]].forEach(([k,v])=>{const c=q(k);if(!c)return;c.scrollLeft=v;const el=c.querySelector('.on');if(!el)return;
+    if(el.offsetLeft<c.scrollLeft+12)c.scrollLeft=el.offsetLeft-12;else if(el.offsetLeft+el.offsetWidth>c.scrollLeft+c.clientWidth-12)c.scrollLeft=el.offsetLeft+el.offsetWidth-c.clientWidth+12})}}
+
+$('#bLoad').onclick=async()=>{try{let n=0;for(const f of ['tasks.csv','days.csv']){const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)continue;ingest(await r.text(),null,f);n++}
+  if(!n){toast('No CSV files found in the app folder');return}await save();render();setTools(false);toast('Loaded '+n+' file'+(n>1?'s':'')+' from the app folder')}catch(e){toast('Could not load the files (is the server running?)')}};
+/* phone: the burger button under a task icon opens/closes the star / undo / edit buttons */
+document.addEventListener('click',e=>{const m=e.target.closest('[data-a="more"]');if(!m)return;e.stopPropagation();e.preventDefault();
+  const t=m.closest('.task');const o=!t.classList.contains('menu');document.querySelectorAll('.task.menu').forEach(x=>x.classList.remove('menu'));t.classList.toggle('menu',o);m.setAttribute('aria-expanded',o)},true);
+/* phone: eraser button in the burger menu sets this task back to 0 for the shown day */
+document.addEventListener('click',e=>{const r=e.target.closest('[data-a="reset"]');if(!r)return;e.stopPropagation();e.preventDefault();
+  const row=r.closest('.task'),t=tasks.find(x=>x.id===row.dataset.id),en=t&&entry(t);if(!en||!en.count)return;
+  en.count=0;HOOK('task:reset',{task:t});save();render();toast('Reset: '+t.name+' is back to 0 today')},true);
+/* ===== 6.5.5: phone - only the XP bar stays at the top when scrolling (level, title and calendar scroll away) ===== */
+{const xs=$('#xpstick'),bar=$('#xpbar'),hd=document.querySelector('.top .hd'),mq=matchMedia('(max-width:860px)');
+  const place=()=>{if(mq.matches){if(bar.parentElement!==xs)xs.appendChild(bar)}else if(bar.parentElement!==hd)hd.appendChild(bar)};
+  const stuck=()=>xs.classList.toggle('stuck',mq.matches&&xs.getBoundingClientRect().top<=parseFloat(getComputedStyle(xs).top)+.5&&window.scrollY>0);
+  mq.addEventListener?mq.addEventListener('change',()=>{place();stuck()}):mq.addListener(()=>{place();stuck()});
+  window.addEventListener('scroll',stuck,{passive:true});place();stuck()}
+/* ===== 6.5.4: scroll to top - on every screen switch, and with the ↑ button left of the tab bar (shows once you've scrolled down) ===== */
+function toTop(smooth){window.scrollTo({top:0,behavior:smooth?'smooth':'auto'});const c=document.querySelector('.col');if(c)c.scrollTop=0}
+$('#toTop').onclick=()=>toTop(true);
+{const tt=$('#toTop'),upd=()=>tt.classList.toggle('show',window.scrollY>240);window.addEventListener('scroll',upd,{passive:true});upd()}
+/* ===== ADMIN BRIDGE: the desktop dev panel (dev.html) reads and drives the app through window.PS - nothing here changes the app itself ===== */
+if(ADMIN)window.PS={version:APP_VERSION,
+  get tasks(){return tasks},get days(){return days},get sel(){return sel},
+  go(d){if(/^\d{4}-\d\d-\d\d$/.test(d)){sel=d;render()}},
+  toCSV:()=>toCSV(),toDaysCSV:()=>toDaysCSV(),daysName:()=>daysName(),
+  ingest:(text,name)=>ingest(text,null,name),
+  saveNow:()=>{flushSave();return saveNow()},render:()=>render(),status:t=>status(t),toast:t=>toast(t)};
+/* ===== START ===== */
+/* 6.3.1: a device / browser with no Momentum data yet (no ps_* / progression.* keys) loads default-setup.json
+   (tasks, days, settings, XP scaling, sound) once and restarts with it. Devices that already have data are never touched.
+   On the NAS the tasks / days are then replaced by the newest export from latest.php as usual. */
+if(!Object.keys(localStorage).some(SETUP_KEY))fetch('default-setup.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  const o=j&&j.storage;if(!o||typeof o!=='object'||Object.keys(localStorage).some(SETUP_KEY))return;
+  const keys=Object.keys(o).filter(SETUP_KEY);if(!keys.length)return;
+  keys.forEach(k=>localStorage.setItem(k,o[k]));location.reload()}).catch(()=>{});
+let migrated=false;
+try{
+  const s=localStorage.getItem('ps_csv_v2');if(s)migrated=loadTasks(s);
+  const d=localStorage.getItem('ps_days_v1');if(d)loadDays(d);
+}catch(e){tasks=[];days={}}
+catsOpen=localStorage.getItem('ps_cats')==='1';reachedOpen=localStorage.getItem('ps_reached')!=='0';
+setNames();setTools(false);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}   // ask the device not to clear the saved data
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  if(ADMIN)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});   // dev view: never serve old cached files
+  else{   // offline copy (needs http://localhost, not file://)
+    /* 6.5.4: the app always starts from its saved copy. When a newer version has been downloaded in the background,
+       show "Version x.y.z is ready - tap to reload" instead of silently waiting for the next start. */
+    const had=!!navigator.serviceWorker.controller;let reg=null,shown=false;
+    navigator.serviceWorker.register('sw.js').then(r=>{reg=r;r.update().catch(()=>{})}).catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&reg)reg.update().catch(()=>{})});   // coming back to the app (e.g. after starting the server) checks again
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||shown)return;
+      fetch('version.js',{cache:'no-store'}).then(r=>r.text()).then(t=>(/APP_VERSION\s*=\s*'([0-9.]+)'/.exec(t)||[])[1]).catch(()=>null).then(v=>{
+        if(v&&v===APP_VERSION)return;shown=true;
+        const b=document.createElement('button');b.id='updBar';b.innerHTML=`<b>${v?'Version '+v:'A new version'} is ready</b><span>Tap to reload</span>`;
+        b.onclick=()=>{flushSave();queue.then(()=>location.reload())};document.body.appendChild(b)})});
+  }}
+if(migrated)save();   // old data was converted: store it in the new format
+render();
+/* load tasks.csv + days.csv that sit next to this html:
+   - normally only when there are no saved tasks yet (first start; the iPhone via a-Shell/localhost keeps its own data)
+   - 6.3.1: opened from a network server (the NAS, http://192.168.x.x/...), the CSVs there are the truth: reload them on
+     every start and whenever the app comes back to the front (the iPad is a viewer). Offline: the saved copy stays. */
+const FROM_SERVER=!ADMIN&&location.protocol.startsWith('http')&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+async function loadServerCsv(){if(tasks.length&&!FROM_SERVER)return;
+  /* on the NAS: latest.php serves the newest export that Cloud Sync pulled from Drive; no PHP there -> the plain csv files */
+  const get=async k=>{if(FROM_SERVER){try{const r=await fetch('latest.php?kind='+k+'&t='+Date.now(),{cache:'no-store'});
+      if(r.ok){const t=await r.text();if(!t.trimStart().startsWith('<'))return t}}catch(e){}}
+    const r=await fetch(k+'.csv?t='+Date.now(),{cache:'no-store'});return r.ok?r.text():null};
+  try{const tt=await get('tasks');if(tt==null)return;let dd=null;try{dd=await get('days')}catch(e){}
+    const sig=tt.length+':'+tt+'|'+(dd||'');if(FROM_SERVER&&sig===srvSig)return;   // 6.4.1: nothing new on the NAS -> leave the screen alone
+    srvSig=sig;loadTasks(tt);if(dd!=null)loadDays(dd);
+    if(tasks.length){csvNames.t='tasks.csv';csvNames.d=days&&Object.keys(days).length?'days.csv':'';setNames();save();render();
+      if(FROM_SERVER)status('Loaded the latest tasks.csv + days.csv from the server');else toast('Loaded tasks.csv + days.csv')}}catch(e){}}
+let srvSig='';
+loadServerCsv();
+if(FROM_SERVER){document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadServerCsv()});
+  /* 6.4.1: iPad as an always-on display - check the NAS every 45 s while the app is on screen;
+     only redraws when something changed, and waits while a window (e.g. task editor) is open */
+  setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))loadServerCsv()},45000)}
+let tdy=today();
+const tick=()=>{const n=today();if(n!==tdy){if(sel===tdy)sel=n;tdy=n}render()};
+setInterval(tick,60000);   // new day: follow today
+/* 6.7.0: hand a few safe helpers to the modules, then start them (they get 'app:ready') */
+if(window.Momentum){Object.assign(Momentum.core,{get tasks(){return tasks},get days(){return days},get view(){return view},get sel(){return sel},
+  today:()=>today(),toast:t=>toast(t),status:t=>status(t),render:()=>render(),save:()=>save(),version:APP_VERSION});Momentum._start()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});   // the app is paused in the background: update when you come back
+</script>
+</body>
+</html>
