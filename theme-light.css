@@ -88,7 +88,7 @@ html.light .panel .task.ach:not(.done){background:rgba(246,246,248,.9);border-co
 html.light .panel .task.ach{box-shadow:none}
 html.light .task.done{background:linear-gradient(color-mix(in srgb,var(--rc) 14%,#ffffff),color-mix(in srgb,var(--rc) 6%,#f4f4f6));border-color:var(--rc);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px color-mix(in srgb,var(--rc) 25%,transparent)}
 html.light .nm{color:#323232}
-html.light .ico{background:radial-gradient(circle,#f6f6f8,#dcdce2);box-shadow:0 0 8px rgba(0,0,0,.12),inset 0 0 8px rgba(0,0,0,.14)}
+html.light .ico{background:radial-gradient(circle,#2b1c52,#0a0716);box-shadow:0 0 8px rgba(0,0,0,.12),inset 0 0 8px rgba(0,0,0,.14)}
 html.light .cathead:hover,html.light .catfold.open>.cathead{border-color:#9a9aa4}
 
 /* ---------- progress bars ---------- */
@@ -172,7 +172,7 @@ html.light .lg-val,html.light .lg-bval{stroke:#ffffff}
 html.light .task.achbox.some::before,html.light .task.achbox.some .ico::after{--pale:color-mix(in srgb,var(--rc),white 10%);mix-blend-mode:normal}
 html.light .task-ghost{background-color:#ffffff;animation-name:taskDoneL}
 html.light .task-ghost.replay{animation-name:taskReplayL}
-html.light .flyico{background:#ffffff}
+html.light .flyico{background:#0a0716}
 @keyframes taskDoneL{
   0%{transform:scale(1);opacity:1}
   22%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px rgba(0,0,0,.25)}
