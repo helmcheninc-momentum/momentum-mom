@@ -65,7 +65,7 @@
 
   function applyLevels() {
     if (!C) return;
-    master.gain.value = S.muted ? 0 : S.volume * 0.8;
+    master.gain.value = S.muted ? 0 : S.volume * 1.36;   // 6.9.7: source level x1.7 (was 0.8) - the slider range and everything else stays the same
     roomGain.gain.value = S.room * 1.2;
   }
 
