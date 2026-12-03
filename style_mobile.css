@@ -342,7 +342,11 @@ dialog label.yday small{color:var(--c-muted)}
 
 /* iPad (touch, wider than a phone): same phone layout, two task columns (filled left to right), full-width header, calendar as wide as the day selector, compact menu bar + calendar */
 @media(min-width:861px) and (hover:none) and (pointer:coarse){
-  nav#nav{flex:0 0 auto}
+  /* undo the desktop 'fixed window with inner scroll areas' so the whole page scrolls like on the phone */
+  html,body{height:auto}
+  body{height:auto;min-height:100vh;overflow-y:visible;display:block}
+  .wrap{flex:none;min-height:0;width:auto;overflow:visible;padding:14px calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l))}
+  nav,nav#nav{flex:0 0 auto;overflow-y:visible;padding-right:0;align-self:auto}
   #main .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;align-items:start}
   #tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%)}
   .hd h1 .cal{flex:none;width:393px}
