@@ -69,29 +69,13 @@
     roomGain.gain.value = S.room * 1.2;
   }
 
-  // iOS: audio may only start after a user gesture, and by default the silent (ring/mute) switch
-  // mutes Web Audio. Switch the audio session to "playback" and keep re-unlocking on every
-  // gesture until the context really runs (it can also be suspended/interrupted again later).
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  var tag = null;
-  function silentTag() {                       // looping silent <audio> = iOS treats the page as media playback
-    if (tag) return;
-    try {
-      var n = 800, w = new Uint8Array(44 + n), dv = new DataView(w.buffer), t = 'RIFF';
-      for (var i = 0; i < 4; i++) w[i] = t.charCodeAt(i);
-      dv.setUint32(4, 36 + n, true); 'WAVEfmt '.split('').forEach(function (c, i) { w[8 + i] = c.charCodeAt(0); });
-      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
-      'data'.split('').forEach(function (c, i) { w[36 + i] = c.charCodeAt(0); }); dv.setUint32(40, n, true);
-      for (i = 44; i < 44 + n; i++) w[i] = 128;
-      var bin = ''; for (i = 0; i < w.length; i++) bin += String.fromCharCode(w[i]);
-      tag = new Audio('data:audio/wav;base64,' + btoa(bin)); tag.loop = true; tag.volume = 0.01;
-      tag.setAttribute('playsinline', '');
-    } catch (e) { tag = null; return; }
-  }
+  // iOS: audio may only start after a user gesture. 6.9.6: the audio session is "ambient" - the sounds mix on top of
+  // other audio (Spotify, podcasts...) instead of stopping it, and the app no longer shows up as a media player on the
+  // lock screen (the old silent looping <audio> tag that did this is gone). Trade-off: the silent (ring/mute) switch
+  // mutes the sounds again. Keep re-unlocking on every gesture until the context really runs (it can be suspended again).
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
   function unlock() {
     var c = ctx(); if (!c) return;
-    silentTag(); try { if (tag && tag.paused) { var p = tag.play(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
     try { var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {}
     if (c.state === 'suspended' || c.state === 'interrupted') { try { c.resume(); } catch (e) {} }
   }
