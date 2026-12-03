@@ -156,8 +156,9 @@ Momentum.module({
         let a = null; try { a = await token(); } catch (e) {}
         if (a) res = await idp({ idToken: a.idToken });
       }
-      if (!res || !res.ok) res = await idp({});   // this Google account already belongs to an identity (another device): plain sign-in = that uid
-      if (!res.ok) throw new Error('Google sign-in ' + (res.j.error && res.j.error.message || ''));
+      const good = r => !!(r && r.ok && r.j && r.j.idToken && r.j.localId && r.j.refreshToken);   // 6.9.9: a 200 answer without tokens (e.g. "needs confirmation") is not a sign-in
+      if (!good(res)) res = await idp({});   // this Google account already belongs to an identity (another device): plain sign-in = that uid
+      if (!good(res)) throw new Error('Google sign-in ' + (res.j && res.j.error && res.j.error.message || (res.j && res.j.needConfirmation ? 'needs confirmation' : 'incomplete answer')));
       const j = res.j;
       saveAuth({ uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000, email: j.email || '', name: j.displayName || '', google: true });
       ls(PAUSE_KEY, null); lastHash = ''; st.lastError = null;
@@ -282,7 +283,8 @@ Momentum.module({
     const onOnline = () => { if (pending) schedule(true); };
     const onVis = () => { if (document.hidden) { if (timer) { clearTimeout(timer); timer = 0; upload(false); } } else { if (pending) schedule(true); checkCloud(false); } };
     addEventListener('online', onOnline); document.addEventListener('visibilitychange', onVis);
-    loadCfg().then(c => { if (stopped) return; cfg = c; st.configured = !!c; document.documentElement.classList.toggle('cloud', !!(c && c.googleClientId));   // cloud build: the NAS upload button is hidden
+    loadCfg().then(c => { if (stopped) return; cfg = c; st.configured = !!c; { const x = storedAuth(); if (x && x.google && !(x.uid && x.refreshToken)) { ls(AUTH_KEY, null); auth = null; } }   // 6.9.9: drop a broken half sign-in so the Google button comes back
+       document.documentElement.classList.toggle('cloud', !!(c && c.googleClientId));   // cloud build: the NAS upload button is hidden
        const a0 = storedAuth(); if (a0) { st.signedIn = true; st.google = !!a0.google; st.email = a0.email || ''; } if (c) {
         if (!ls(MIG)) { ls(MIG, '1'); if (a0 && a0.google && ls('fb.lastDaily')) ls(SYNCED, a0.uid); }   // one-time: a device that already backed up with Google before 6.9.8 counts as synced
         schedule(false); checkCloud(true);
