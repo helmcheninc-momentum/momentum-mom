@@ -95,7 +95,7 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
   <div class="btns"><button class="btn" id="sDefault">Default</button><span class="sp"></span><button class="btn" id="sCancel">Cancel</button><button class="btn primary" id="sOk">Save</button></div>
 </dialog>
 
-<dialog id="dlg">
+<dialog id="dlg" tabindex="-1" autofocus>
   <h3><span id="dt"></span> <span id="dtName"></span></h3>
   <label>Name<input id="f_name" autocomplete="off"></label>
   <div class="g3" style="grid-template-columns:1fr 2fr">
@@ -739,7 +739,7 @@ function openEdit(t,tpl){   /* tpl (used by the Duplicate button in this window)
   editing=t||null;$('#dt').textContent=t?'Edit task':'New task';$('#bDel').style.visibility=t?'visible':'hidden';$('#bDup').style.display=t?'':'none';
   const vt=view.startsWith('__')?'chore':view.split('|')[0],vc=view.startsWith('__')||view.endsWith('|*')?'':view.slice(view.indexOf('|')+1);
   const d=t||tpl||{type:vt,category:vc,icon:'⭐',rarity:'common',goal:10,max_per_day:1,daily_max:0,xp:10,start_progress:0,name:'',description:''};
-  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();
+  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select'))a.blur()}
 }
 /* ----- "Count from yesterday" (6.1): a new task normally starts today; ticked, it also joins yesterday's record,
    so you can still check it for yesterday. Also offered when editing a task that is missing from yesterday. ----- */
@@ -781,7 +781,9 @@ async function openIconGrid(){
     btn.type='button';btn.title=name;
     btn.style.cssText='background:none;border:2px solid transparent;border-radius:8px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.65rem;color:var(--fg);word-break:break-all';
     const img=document.createElement('img');img.src='icons/'+name;img.alt=name;img.style.cssText='width:56px;height:56px;object-fit:contain;border-radius:4px';
-    btn.append(img,name.replace(/\.[^.]+$/,''));
+    const lbl=document.createElement('span');lbl.textContent=name.replace(/\.[^.]+$/,'');lbl.hidden=true;   // name shown only if the image does not load
+    img.onerror=()=>{lbl.hidden=false;img.style.display='none'};
+    btn.append(img,lbl);
     btn.onclick=()=>{$('#icondlg').close();pickedIcon(name)};
     grid.appendChild(btn);
   });
