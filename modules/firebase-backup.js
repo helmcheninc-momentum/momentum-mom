@@ -37,7 +37,7 @@ Momentum.module({
   id: 'firebase',
   name: 'Firebase backup',
   setup(app) {
-    const AUTH_KEY = 'fb.auth', CFG_KEY = 'fb.cfg', DAILY_KEY = 'fb.lastDaily', PAUSE_KEY = 'fb.paused';   // not ps_* on purpose: kept out of Export setup
+    const AUTH_KEY = 'fb.auth', CFG_KEY = 'fb.cfg', DAILY_KEY = 'fb.lastDaily', PAUSE_KEY = 'fb.paused', SYNCED = 'fb.syncUid', CLOUD_KEY = 'fb.cloudAt', MIG = 'fb.mig698';   // not ps_* on purpose: kept out of Export setup
     const DELAY = 8000, MIN_GAP = 20000, MAX_BODY = 900000;
     let cfg = null, auth = null, timer = 0, busy = false, pending = false, lastHash = '', lastUp = 0, announced = false, stopped = false;
     let st = { configured: false, signedIn: false, google: false, email: '', lastBackup: null, lastError: null };
@@ -79,14 +79,16 @@ Momentum.module({
     /* ---- Firestore REST ---- */
     const docUrl = (uid, id) => 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/users/' + uid + '/backups/' + id;
     async function put(a, id, f) {
+      const at = new Date().toISOString();
       const body = JSON.stringify({ fields: {
         tasks: { stringValue: f.tasks }, days: { stringValue: f.days }, settings: { stringValue: f.settings || '' },
-        savedAt: { timestampValue: new Date().toISOString() },
+        savedAt: { timestampValue: at },
         version: { stringValue: String(app.core.version || '') }, device: { stringValue: device() } } });
       if (body.length > MAX_BODY) throw new Error('data too large for one Firestore document (' + Math.round(body.length / 1024) + ' KB)');
       const r = await fetch(docUrl(a.uid, id), { method: 'PATCH', keepalive: body.length < 60000,   // keepalive: lets the upload finish while the app is being closed
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken }, body });
       if (!r.ok) { let m = r.status; try { m += ' ' + (await r.json()).error.message; } catch (e) {} throw new Error('write ' + id + ' ' + m); }
+      return at;
     }
 
     /* 6.9.4: only the daily goal targets and the sound settings travel with the backup (language, theme, icons and the name stay on the device) */
@@ -110,12 +112,16 @@ Momentum.module({
       if (busy) { pending = true; return; }
       const f = { tasks: ls('ps_csv_v2') || '', days: ls('ps_days_v1') || '', settings: settingsJson() };
       if (!f.tasks) return;
+      if (unsynced()) {   // 6.9.8: a device that never synced with this Google account first looks at what the cloud holds
+        let ok = false; try { ok = await gate(); } catch (e) { fail('gate', e); }
+        if (!ok) return;
+      }
       const h = hash(f.tasks + '\u0001' + f.days + '\u0001' + f.settings), day = dayKey(), needDaily = ls(DAILY_KEY) !== day;
       if (!force && h === lastHash && !needDaily) return;
       busy = true; pending = false;
       try {
         const a = await token();
-        if (force || h !== lastHash) await put(a, 'latest', f);
+        if (force || h !== lastHash) { ls(CLOUD_KEY, await put(a, 'latest', f)); if (a.google) ls(SYNCED, a.uid); }
         if (needDaily) { await put(a, 'daily-' + day, f); ls(DAILY_KEY, day); }
         lastHash = h; lastUp = Date.now(); st.lastBackup = new Date().toISOString(); st.lastError = null;
         if (!announced) { announced = true; tell('☁ Firebase backup is on'); }
@@ -167,11 +173,15 @@ Momentum.module({
     const $id = i => document.getElementById(i);
     function mountUI() {
       const body = $id('setbody'); if (!body || $id('fbsec')) return;
-      const sec = document.createElement('section'); sec.className = 'setsec'; sec.id = 'fbsec'; sec.hidden = true;
-      sec.innerHTML = '<h4>Cloud backup</h4><p class="note" id="fbmsg"></p><div id="fbgbtn" style="margin-bottom:8px"></div>'
+      const sec = document.createElement('details'); sec.className = 'setsec'; sec.id = 'fbsec'; sec.hidden = true;
+      sec.innerHTML = '<summary>Cloud backup</summary><p class="note" id="fbmsg"></p><div id="fbgbtn" style="margin-bottom:8px"></div>'
         + '<div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="fbout" hidden>Sign out of Google</button></div>'
+        + '<div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="fbrestore" hidden>Restore from cloud</button><button type="button" class="btn danger" id="fbfresh">Start fresh on this device</button></div>'
+        + '<p class="note">Restore replaces the data on this device with your cloud backup. Start fresh empties this device only; the cloud copy stays.</p>'
         + '<p class="note" id="fbuid" style="user-select:all;-webkit-user-select:all;word-break:break-all"></p>';
       body.appendChild(sec); $id('fbout').onclick = googleSignOut;
+      $id('fbrestore').onclick = async () => { try { await restoreLatest(); } catch (e) { fail('restore', e); tell('⚠ ' + String(e.message || e).slice(0, 60)); } };
+      $id('fbfresh').onclick = startFresh;
     }
     function refreshUI(extraMsg) {
       mountUI(); const sec = $id('fbsec'); if (!sec) return;
@@ -182,7 +192,7 @@ Momentum.module({
       $id('fbmsg').textContent = extraMsg || tt(g ? 'Signed in as ' + (a.email || 'your Google account') + '. Backups go to your account and are the same on every device you sign in on.'
         : paused ? 'Signed out. Sign in with Google to back up again.' : 'Backing up anonymously. Sign in with Google to use the same backup on every device.')
         + (blocked ? ' ' + tt('Backup is blocked: this account is not on the allowed list yet. Send the ID below to the admin.') : '');
-      $id('fbout').hidden = !g;
+      $id('fbout').hidden = !g; $id('fbrestore').hidden = !a;
       $id('fbuid').textContent = a && a.uid ? 'ID: ' + a.uid : '';
     }
     async function renderBtn() {
@@ -191,7 +201,7 @@ Momentum.module({
       try {
         await loadGis();
         google.accounts.id.initialize({ client_id: cfg.googleClientId, auto_select: false, callback: async r => {
-          try { refreshUI('Signing in…'); await googleSignIn(r.credential); tell('☁ Signed in with Google'); refreshUI(); renderBtn(); schedule(true); }
+          try { refreshUI('Signing in…'); await googleSignIn(r.credential); tell('☁ Signed in with Google'); refreshUI(); renderBtn(); schedule(true); checkCloud(true); }
           catch (e) { fail('google', e); refreshUI('Sign-in failed: ' + String(e.message || e).slice(0, 90)); }
         } });
         google.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: Math.min(280, el.clientWidth || 280) });
@@ -202,31 +212,81 @@ Momentum.module({
     if (bSet) bSet.addEventListener('click', onSettings);
 
     /* ---- public helpers (console) ---- */
-    async function fetchLatest() {
+    async function fetchLatest(soft) {
       if (!cfg) throw new Error('Firebase is not configured');
       const a = await token(), r = await fetch(docUrl(a.uid, 'latest'), { headers: { Authorization: 'Bearer ' + a.idToken } });
+      if (soft && r.status === 404) return null;
       if (!r.ok) throw new Error('read ' + r.status);
       const d = (await r.json()).fields || {};
       return { settings: d.settings && d.settings.stringValue || '', tasks: d.tasks && d.tasks.stringValue || '', days: d.days && d.days.stringValue || '', savedAt: d.savedAt && d.savedAt.timestampValue, version: d.version && d.version.stringValue, device: d.device && d.device.stringValue };
     }
-    async function restoreLatest() {
+    async function restoreLatest(skipAsk) {
       const b = await fetchLatest();
       if (!b.tasks) throw new Error('the backup is empty');
-      if (!confirm('Replace the data on this device with the backup from ' + new Date(b.savedAt).toLocaleString() + ' (' + (b.device || '?') + ')?')) return false;
-      ls('ps_csv_v2', b.tasks); ls('ps_days_v1', b.days); applySettings(b.settings); location.reload(); return true;
+      const tt = window.T || (x => x);
+      if (!skipAsk && !confirm(tt('Replace the data on this device with the backup from ' + new Date(b.savedAt).toLocaleString() + ' (' + (b.device || '?') + ')? Changes made here since then are lost.'))) return false;
+      ls('ps_csv_v2', b.tasks); ls('ps_days_v1', b.days); applySettings(b.settings);
+      ls(CLOUD_KEY, b.savedAt); const a = storedAuth(); if (a && a.google) ls(SYNCED, a.uid); location.reload(); return true;
+    }
+
+    /* ---- 6.9.8: a newer cloud copy (written by another device) is offered in a banner, never loaded without a tap ---- */
+    const unsynced = () => { const a = storedAuth(); return !!(a && a.google) && ls(SYNCED) !== a.uid; };   // signed in with Google, but this device never backed up / restored under this account
+    async function gate() {   // true = this device may upload
+      const b = await fetchLatest(true);
+      if (!b || !b.tasks) { const a = storedAuth(); ls(SYNCED, a.uid); return true; }   // nothing in the cloud yet: this device starts the backup
+      showBanner(b, true); return false;
+    }
+    function showBanner(b, first) {
+      if (!document.body) return;
+      const old = $id('fbbanner'); if (old) old.remove();
+      const tt = window.T || (x => x);
+      const when = new Date(b.savedAt).toLocaleString((window.LANG && LANG.locale()) || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const el = document.createElement('div'); el.id = 'fbbanner'; el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9999;background:#2a1f55;color:#fff;border:1px solid #8a6cff;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+      const t = document.createElement('span'); t.style.cssText = 'flex:1 1 200px';
+      t.textContent = tt('Newer data from ' + (b.device || 'another device') + ', saved ' + when + '. Load it?');
+      const mk = (label, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = tt(label); x.onclick = fn; return x; };
+      el.append(t,
+        mk('Load', async () => { try { await restoreLatest(first && !(ls('ps_csv_v2') || '').trim()); } catch (e) { fail('restore', e); tell('⚠ ' + String(e.message || e).slice(0, 60)); } }),
+        mk(first ? 'Later' : 'Not now', () => { if (!first) ls(CLOUD_KEY, b.savedAt); el.remove(); }));
+      document.body.appendChild(el);
+    }
+    let lastCheck = 0;
+    async function checkCloud(force) {
+      const a = storedAuth();
+      if (stopped || !cfg || !a || !a.google || ls(PAUSE_KEY) === '1' || !navigator.onLine || busy) return;
+      if (!force && Date.now() - lastCheck < 30000) return; lastCheck = Date.now();
+      try {
+        const b = await fetchLatest(true), first = unsynced();
+        if (!b || !b.tasks || !b.savedAt) { if (first) { ls(SYNCED, a.uid); schedule(true); } return; }
+        if (first) { showBanner(b, true); return; }
+        const mine = ls(CLOUD_KEY);
+        if (!mine) { ls(CLOUD_KEY, b.savedAt); return; }   // set up before 6.9.8: take the current cloud state as known
+        if (Date.parse(b.savedAt) > Date.parse(mine) + 1000) showBanner(b, false);
+      } catch (e) { fail('check', e); }
+    }
+    function startFresh() {
+      const tt = window.T || (x => x);
+      if (!confirm(tt('Delete all data on this device and start empty? The cloud backup is not touched.'))) return;
+      try { Object.keys(localStorage).forEach(k => { if (/^ps_|^progression\./.test(k) && k !== 'ps_theme' && k !== 'ps_lang' && k !== 'ps_name') localStorage.removeItem(k); }); } catch (e) {}
+      ls(CLOUD_KEY, null); ls(SYNCED, null); location.reload();
     }
     window.Momentum.firebase = {
       state: () => Object.assign({ uid: auth && auth.uid || null, pending, online: navigator.onLine, paused: ls(PAUSE_KEY) === '1' }, st),
       backupNow: async () => { await upload(true); tell(st.lastError ? '⚠ Firebase backup failed' : '☁ Firebase backup saved'); return st; },
-      fetchLatest, restoreLatest
+      fetchLatest, restoreLatest, checkCloud, startFresh
     };
 
     /* ---- wiring ---- */
     app.on('data:saved', () => { if (cfg) schedule(false); });
     const onOnline = () => { if (pending) schedule(true); };
-    const onVis = () => { if (document.hidden) { if (timer) { clearTimeout(timer); timer = 0; upload(false); } } else if (pending) schedule(true); };
+    const onVis = () => { if (document.hidden) { if (timer) { clearTimeout(timer); timer = 0; upload(false); } } else { if (pending) schedule(true); checkCloud(false); } };
     addEventListener('online', onOnline); document.addEventListener('visibilitychange', onVis);
-    loadCfg().then(c => { if (stopped) return; cfg = c; st.configured = !!c; const a0 = storedAuth(); if (a0) { st.signedIn = true; st.google = !!a0.google; st.email = a0.email || ''; } if (c) schedule(false); refreshUI(); });   // first upload ~8 s after start (also takes the daily backup)
+    loadCfg().then(c => { if (stopped) return; cfg = c; st.configured = !!c; document.documentElement.classList.toggle('cloud', !!(c && c.googleClientId));   // cloud build: the NAS upload button is hidden
+       const a0 = storedAuth(); if (a0) { st.signedIn = true; st.google = !!a0.google; st.email = a0.email || ''; } if (c) {
+        if (!ls(MIG)) { ls(MIG, '1'); if (a0 && a0.google && ls('fb.lastDaily')) ls(SYNCED, a0.uid); }   // one-time: a device that already backed up with Google before 6.9.8 counts as synced
+        schedule(false); checkCloud(true);
+      } refreshUI(); });   // first upload ~8 s after start (also takes the daily backup)
 
     return () => { stopped = true; clearTimeout(timer); removeEventListener('online', onOnline); document.removeEventListener('visibilitychange', onVis); if (bSet) bSet.removeEventListener('click', onSettings); const fs = document.getElementById('fbsec'); if (fs) fs.remove(); delete window.Momentum.firebase; };
   }

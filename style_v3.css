@@ -528,3 +528,16 @@ dialog small{display:block;margin-top:3px;font-size:12px;color:var(--c-dim)}
   .hd h1.hasname .who{order:1;flex:1;margin-left:auto}
   .hd h1.hasname .cal{order:2;margin:0}
 }
+
+/* 6.9.8: Settings window - every headline folds; Tools menu - a few main buttons, the rest under "Advanced" */
+.setsec>summary{padding:6px 0;margin:0 0 2px;font:400 17px var(--font-head);cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.setsec>summary::-webkit-details-marker{display:none}
+.setsec>summary::before{content:"\25B8";color:var(--c-muted);font-size:14px;width:14px;flex:none}
+.setsec[open]>summary::before{content:"\25BE"}
+.setsec[open]>summary{margin-bottom:6px}
+.tools .more{flex:1 1 100%;width:100%;box-sizing:border-box;margin:4px 0 0}
+.navtools .tools .more{grid-column:1/-1}
+.tools .advtools{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 0 10px}
+.tools .advtools .btn{height:auto;min-height:36px;padding:6px 8px;font-size:13px;line-height:1.15;white-space:normal;text-align:center}
+html.cloud #bSendNas{display:none}
+.navtools .tools #bSettings{grid-column:1/-1}

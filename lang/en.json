@@ -243,7 +243,16 @@
   "☁ Firebase backup saved": "☁ Firebase backup saved",
   "☁ Signed in with Google": "☁ Signed in with Google",
   "My Name:": "My Name:",
-  "Name or ID": "Name or ID"
+  "Name or ID": "Name or ID",
+  "Load": "Load",
+  "Later": "Later",
+  "Not now": "Not now",
+  "Restore from cloud": "Restore from cloud",
+  "Start fresh on this device": "Start fresh on this device",
+  "another device": "another device",
+  "Delete all data on this device and start empty? The cloud backup is not touched.": "Delete all data on this device and start empty? The cloud backup is not touched.",
+  "Restore replaces the data on this device with your cloud backup. Start fresh empties this device only; the cloud copy stays.": "Restore replaces the data on this device with your cloud backup. Start fresh empties this device only; the cloud copy stays.",
+  "Advanced": "Advanced"
  },
  "patterns": {
   "Image not found: {0}": "Image not found: {0}",
@@ -331,6 +340,8 @@
   "Version {0} is ready": "Version {0} is ready",
   "Signed in as {0}. Backups go to your account and are the same on every device you sign in on.": "Signed in as {0}. Backups go to your account and are the same on every device you sign in on.",
   "ID: {0}": "ID: {0}",
-  "⚠ Firebase backup failed ({0}) - will retry": "⚠ Firebase backup failed ({0}) - will retry"
+  "⚠ Firebase backup failed ({0}) - will retry": "⚠ Firebase backup failed ({0}) - will retry",
+  "Newer data from {0}, saved {1}. Load it?": "Newer data from {0}, saved {1}. Load it?",
+  "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.": "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost."
  }
 }

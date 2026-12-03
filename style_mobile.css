@@ -297,7 +297,7 @@ dialog label.yday small{color:var(--c-muted)}
 /* 6.5.4: Tools menu full width (reaches over the ↑ button); main actions full width and double height */
 @media(max-width:860px){
   .navtools .tools{width:calc(100vw - 28px - var(--safe-l) - var(--safe-r))}
-  .navtools .tools #bNew,.navtools .tools #bOpen,.navtools .tools #bSendAll,.navtools .tools #bSendNas{grid-column:1/-1;min-height:64px;height:auto;font-size:16px}
+  .navtools .tools #bNew,.navtools .tools #bSendNas{grid-column:1/-1;min-height:64px;height:auto;font-size:16px}
 }
 
 /* ---------- 6.5.5: phone - header scrolls away, only the XP bar stays pinned at the top ---------- */

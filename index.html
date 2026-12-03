@@ -35,18 +35,21 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
       <input type="file" id="setupFile" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
       <div class="tools" id="toolsBox" hidden>
         <button class="btn primary" id="bNew">+ New task</button>
-        <button class="btn" id="bOpen" title="Pick tasks.csv, days.csv or both (Ctrl-click)">Open CSV</button>
-        <button class="btn" id="bLoad" title="Load tasks.csv and days.csv from this app folder (copy them there with the Files app first)">Load CSVs from app folder</button>
-        <button class="btn primary" id="bSendAll" title="Shares tasks.csv + the days log together in one go - choose Save to Files, then the Drive folder CSV STORAGE">⇪ Send update (tasks + days)</button>
         <button class="btn primary" id="bSendNas" title="Home Wi-Fi only: uploads tasks.csv + the days log straight to the NAS (no Drive, no share sheet)">⇪ Send to NAS (home Wi-Fi)</button>
-        <button class="btn" id="bSave">Save tasks CSV as…</button>
-        <button class="btn" id="bSaveD">Save days CSV as…</button>
-        <button class="btn" id="bExportSetup" title="Saves everything this app keeps (tasks, days, settings, XP scaling, sound, menu state) as one .json">Export setup</button>
-        <button class="btn" id="bImportSetup" title="Loads a setup .json (e.g. exported from 5.4.1) and replaces everything in this app">Import setup</button>
         <button class="btn" id="bSettings" title="Daily goal target and other settings">Settings</button>
-        <button class="btn" id="bScale" title="Change how much XP each level needs">XP scaling</button>
-        <button class="btn danger" id="bResetDay" title="Set all checks of the displayed day back to zero">Reset this day</button>
-        <button class="btn danger" id="bReset" title="Delete all day records and set progress back to zero">Reset progress</button>
+        <details class="more" id="moreTools"><summary>Advanced</summary>
+        <div class="advtools">
+          <button class="btn" id="bOpen" title="Pick tasks.csv, days.csv or both (Ctrl-click)">Open CSV</button>
+          <button class="btn" id="bLoad" title="Load tasks.csv and days.csv from this app folder (copy them there with the Files app first)">Load CSVs from app folder</button>
+          <button class="btn primary" id="bSendAll" title="Shares tasks.csv + the days log together in one go - choose Save to Files, then the Drive folder CSV STORAGE">⇪ Send update (tasks + days)</button>
+          <button class="btn" id="bSave">Save tasks CSV as…</button>
+          <button class="btn" id="bSaveD">Save days CSV as…</button>
+          <button class="btn" id="bExportSetup" title="Saves everything this app keeps (tasks, days, settings, XP scaling, sound, menu state) as one .json">Export setup</button>
+          <button class="btn" id="bImportSetup" title="Loads a setup .json (e.g. exported from 5.4.1) and replaces everything in this app">Import setup</button>
+          <button class="btn" id="bScale" title="Change how much XP each level needs">XP scaling</button>
+          <button class="btn danger" id="bResetDay" title="Set all checks of the displayed day back to zero">Reset this day</button>
+          <button class="btn danger" id="bReset" title="Delete all day records and set progress back to zero">Reset progress</button>
+        </div></details>
         <div id="csvName"></div>   <!-- 6.5.4: last opened files, below all buttons, above the version -->
         <div id="verTag" title="App version - see CHANGELOG.md"></div>
         
@@ -744,7 +747,7 @@ function openEdit(t,tpl){   /* tpl (used by the Duplicate button in this window)
   editing=t||null;$('#dt').textContent=t?'Edit task':'New task';$('#bDel').style.visibility=t?'visible':'hidden';$('#bDup').style.display=t?'':'none';
   const vt=view.startsWith('__')?'chore':view.split('|')[0],vc=view.startsWith('__')||view.endsWith('|*')?'':view.slice(view.indexOf('|')+1);
   const d=t||tpl||{type:vt,category:vc,icon:'⭐',rarity:'common',goal:10,max_per_day:1,daily_max:0,xp:10,start_progress:0,name:'',description:''};
-  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select'))a.blur()}
+  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}
 }
 /* ----- "Count from yesterday" (6.1): a new task normally starts today; ticked, it also joins yesterday's record,
    so you can still check it for yesterday. Also offered when editing a task that is missing from yesterday. ----- */
@@ -838,24 +841,24 @@ function drawPrev(){
 }
 /* settings window: one section per box (Achieved Goals, Bad Treats) */
 const ACH_STATES=['none','common','uncommon','rare','epic','legendary'],STATE_LABEL={none:'No goals',common:'Common',uncommon:'Uncommon',rare:'Rare',epic:'Epic',legendary:'Legendary'};
-$('#setbody').innerHTML=Object.entries(SETKINDS).map(([k,o])=>`<section class="setsec"><h4>${o.name} box</h4>
+$('#setbody').innerHTML=Object.entries(SETKINDS).map(([k,o])=>`<details class="setsec"><summary>${o.name} box</summary>
   <p class="note">The <b>${o.name}</b> box on the summary page counts the tasks that reached their daily goal and compares them with a fixed number. Use 0 to use the number of tasks of the day instead.</p>
   <label>Daily goal target (number of goals per day)<input id="f_${k}_target" type="number" min="0" step="1"></label>
   <div class="fld"><div class="lblrow">Icon – default (emoji, or an image file name from icons/rarity/, e.g. t.png)</div><div class="iconrow"><input id="f_${k}_icon" type="text" autocapitalize="off" autocomplete="off"><button type="button" class="btn" data-pick="f_${k}_icon">Choose…</button></div></div>
   <p class="note">Optional icon per state (file names from icons/rarity/); an empty field uses the default icon. <b>No goals</b> = nothing done yet, <b>Common</b> = some done but below the target, then target reached (+1 rare, +2 epic, +3 or more legendary).</p>
-  <div class="g3 stateicons">${ACH_STATES.map(x=>`<div class="fld"><div class="lblrow">${STATE_LABEL[x]}</div><div class="iconrow"><input id="f_${k}_i_${x}" type="text" placeholder="file.png" autocapitalize="off" autocomplete="off"><button type="button" class="btn" data-pick="f_${k}_i_${x}" title="Choose an image">…</button></div></div>`).join('')}</div></section>`).join('')
-  +`<section class="setsec"><h4>Sound</h4>
+  <div class="g3 stateicons">${ACH_STATES.map(x=>`<div class="fld"><div class="lblrow">${STATE_LABEL[x]}</div><div class="iconrow"><input id="f_${k}_i_${x}" type="text" placeholder="file.png" autocapitalize="off" autocomplete="off"><button type="button" class="btn" data-pick="f_${k}_i_${x}" title="Choose an image">…</button></div></div>`).join('')}</div></details>`).join('')
+  +`<details class="setsec"><summary>Sound</summary>
   <p class="note">Changes apply right away.</p>
   <label class="sndrow">Sound<select id="f_snd_on"><option value="1">On</option><option value="0">Off</option></select></label>
   <label class="sndrow">Volume <b id="o_snd_volume"></b><input id="f_snd_volume" type="range" min="0" max="100" step="1"></label>
   <label class="sndrow">Muffle (softer, like through a blanket) <b id="o_snd_muffle"></b><input id="f_snd_muffle" type="range" min="0" max="100" step="1"></label>
   <label class="sndrow">Room <b id="o_snd_room"></b><input id="f_snd_room" type="range" min="0" max="100" step="1"></label>
-  <div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="bSndTest">Play a 4-check task</button></div></section>
-  <section class="setsec"><h4>Appearance</h4>
+  <div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="bSndTest">Play a 4-check task</button></div></details>
+  <details class="setsec"><summary>Appearance</summary>
   <label class="sndrow">My Name:<input id="f_myname" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Name or ID"></label>
   <label class="chkrow"><input type="checkbox" id="f_light">Light theme (white and gray)</label>
   <label class="sndrow">Language<select id="f_lang">${LANG.list.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label>
-  <p class="note">Changes apply right away. Kept on this device.</p></section>`;
+  <p class="note">Changes apply right away. Kept on this device.</p></details>`;
 /* sound settings: read from / written to sounds.js right away (kept in this browser) */
 const SNDF=['volume','muffle','room'];
 function sndFill(){const s=window.ProgressionSound?ProgressionSound.settings():{volume:.75,muffle:.5,room:.25,muted:false};
@@ -879,7 +882,8 @@ let sndTest=[];
 $('#bSndTest').onclick=()=>{sndTest.forEach(clearTimeout);sndTest=[1,2,3,4].map((c,i)=>setTimeout(()=>SND('check',c,4),i*1000))};
 /* "Choose…" in Settings: only the file name is filled in (the app looks in icons/rarity/ first, then icons/) */
 document.querySelectorAll('#setbody [data-pick]').forEach(b=>b.onclick=()=>{pickField=$('#'+b.dataset.pick);$('#bIcon').onclick()});
-$('#bSettings').onclick=()=>{Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select'))a.blur()}};
+$('#bSettings').onclick=()=>{document.querySelectorAll('#setbody details.setsec').forEach(d=>d.open=false);   /* 6.9.8: only the headlines show when the window opens */
+  Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}};
 $('#setCancel').onclick=()=>$('#setdlg').close();
 $('#setOk').onclick=()=>{Object.entries(SETKINDS).forEach(([k,o])=>{const c=settings[k];c.target=Math.max(0,Math.floor(+$('#f_'+k+'_target').value)||0);c.icon=$('#f_'+k+'_icon').value.trim()||o.def;c.icons={};ACH_STATES.forEach(x=>{const v=$('#f_'+k+'_i_'+x).value.trim();if(v)c.icons[x]=v})});
   try{localStorage.setItem('ps_settings',JSON.stringify({dailyTarget:settings.ach.target,achIcon:settings.ach.icon,achIcons:settings.ach.icons,bad:{dailyTarget:settings.bad.target,icon:settings.bad.icon,icons:settings.bad.icons}}))}catch(e){}$('#setdlg').close();render();toast('Settings saved')};
