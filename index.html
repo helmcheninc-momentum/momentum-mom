@@ -512,7 +512,7 @@ function render(){
   TYPES.forEach(([ty,label])=>{const cs=catsOf(ty);if(!cs.length)return;
     cats+=`<div class="navsec"><div class="sechd">${label}</div>`+cs.map(c=>{const k=ty+'|'+c,[d,n]=catStat(ty,c);
       return `<button class="cat ${k===view?'on':''}" data-v="${esc(k)}"><span>${esc(c)}</span><span class="nc">${d}/${n}</span></button>`}).join('')+'</div>'});
-  if(matchMedia('(max-width:860px)').matches){   /* PHONE menu: Summary only opens/closes its pages; Chores / Treats / Bad Treats = accordion, only the open group shows its (scrollable) categories */
+  if(matchMedia('(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse)').matches){   /* PHONE menu: Summary only opens/closes its pages; Chores / Treats / Bad Treats = accordion, only the open group shows its (scrollable) categories */
     const grps=TYPES.filter(([ty])=>catsOf(ty).length).map(([ty,label])=>{let d=0,n=0;catsOf(ty).forEach(c=>{const q=catStat(ty,c);d+=q[0];n+=q[1]});
       return `<button class="grp ${openGrp===ty?'open':''} ${view.startsWith(ty+'|')?'on':''}" data-g="${ty}" aria-expanded="${openGrp===ty}"><span>${label}</span><span class="nc">${d}/${n}</span><span class="dd">${openGrp===ty?'▾':'▸'}</span></button>`}).join('');
     const allBtn=openGrp?(()=>{let d=0,n=0;catsOf(openGrp).forEach(c=>{const q=catStat(openGrp,c);d+=q[0];n+=q[1]});return `<button class="cat ${view===openGrp+'|*'?'on':''}" data-v="${openGrp}|*"><span>All</span><span class="nc">${d}/${n}</span></button>`})():'';
@@ -933,13 +933,13 @@ function fitInv(){}   /* 6.3: no padding rows any more - the empty slots are exa
 window.addEventListener('resize',fitInv);
 /* ===== SWIPE (phone only): left = next day, right = previous day ===== */
 {let sx=0,sy0=0,ok=false;const m=$('#main');
-  m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy0=t.clientY;ok=innerWidth<=860&&e.touches.length===1&&!calOpen&&sx>24&&sx<innerWidth-24&&!e.target.closest('input,select,textarea,.invgrid')},{passive:true});
+  m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy0=t.clientY;ok=matchMedia('(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse)').matches&&e.touches.length===1&&!calOpen&&sx>24&&sx<innerWidth-24&&!e.target.closest('input,select,textarea,.invgrid')},{passive:true});
   m.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy0;
     if(Math.abs(dx)>80&&Math.abs(dy)<45){sel=addDays(sel,dx<0?1:-1);hideTip();render()}},{passive:true});}
 
 /* ===== phone: keep the menu rows where they were scrolled, and bring the selected chip into view ===== */
 {const r0=render;render=function(){const q=x=>document.querySelector(x),a=q('.navtop')?.scrollLeft||0,b=q('.navcats')?.scrollLeft||0;r0();
-  if(innerWidth>860)return;
+  if(!matchMedia('(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse)').matches)return;
   [['.navtop',a],['.navcats',b]].forEach(([k,v])=>{const c=q(k);if(!c)return;c.scrollLeft=v;const el=c.querySelector('.on');if(!el)return;
     if(el.offsetLeft<c.scrollLeft+12)c.scrollLeft=el.offsetLeft-12;else if(el.offsetLeft+el.offsetWidth>c.scrollLeft+c.clientWidth-12)c.scrollLeft=el.offsetLeft+el.offsetWidth-c.clientWidth+12})}}
 
@@ -953,7 +953,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-a="reset"]
   const row=r.closest('.task'),t=tasks.find(x=>x.id===row.dataset.id),en=t&&entry(t);if(!en||!en.count)return;
   en.count=0;HOOK('task:reset',{task:t});save();render();toast('Reset: '+t.name+' is back to 0 today')},true);
 /* ===== 6.5.5: phone - only the XP bar stays at the top when scrolling (level, title and calendar scroll away) ===== */
-{const xs=$('#xpstick'),bar=$('#xpbar'),hd=document.querySelector('.top .hd'),mq=matchMedia('(max-width:860px)');
+{const xs=$('#xpstick'),bar=$('#xpbar'),hd=document.querySelector('.top .hd'),mq=matchMedia('(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse)');
   const place=()=>{if(mq.matches){if(bar.parentElement!==xs)xs.appendChild(bar)}else if(bar.parentElement!==hd)hd.appendChild(bar)};
   const stuck=()=>xs.classList.toggle('stuck',mq.matches&&xs.getBoundingClientRect().top<=parseFloat(getComputedStyle(xs).top)+.5&&window.scrollY>0);
   mq.addEventListener?mq.addEventListener('change',()=>{place();stuck()}):mq.addListener(()=>{place();stuck()});

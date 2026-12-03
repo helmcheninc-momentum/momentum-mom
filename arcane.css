@@ -183,7 +183,7 @@ dialog::backdrop{background:rgba(5,3,12,.7)}
   .navtools .toolbar{position:relative;z-index:1}
   .navtools .tools{position:absolute;left:0;right:0;bottom:100%;margin:0 0 8px;padding:10px;background:linear-gradient(160deg,#1a1030,#0b0716);border:1px solid var(--c-border);border-radius:14px;box-shadow:0 10px 40px #000,0 0 24px rgba(120,70,220,.18)}
 }
-@media(max-width:860px){.navtop,.navcats{display:contents}}
+@media(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse){.navtop,.navcats{display:contents}}
 @media(min-width:861px){.navtools{pointer-events:none}.navtools .toolbar>*,.navtools .tools{pointer-events:auto}}   /* the fade behind the Tools button doesn't block clicks on categories */
 
 /* ===== task progress bars: fill in the task's rarity color (the XP bar in the header keeps the violet scheme) ===== */
@@ -281,7 +281,7 @@ dialog::backdrop{background:rgba(5,3,12,.7)}
   .cpill .cdup::before{width:11px;height:2px;margin:-1px 0 0 -5.5px}
   .cpill .cdup::after{width:2px;height:11px;margin:-5.5px 0 0 -1px}
 }
-@media(max-width:860px){.cpill .pillbg,.cpill .cdup{display:none}}   /* the mobile version has no such pill */
+@media(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse){.cpill .pillbg,.cpill .cdup{display:none}}   /* the mobile version has no such pill */
 
 /* 8th replay: full-screen echo of nested rarity-colored rectangles (behind the floating task copy, never blocks clicks) */
 .echo{position:fixed;inset:0;z-index:9990;pointer-events:none}
