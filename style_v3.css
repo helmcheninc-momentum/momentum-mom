@@ -365,10 +365,10 @@ nav button.sumbtn .dd{font-size:14px;color:var(--c-muted)}
 .lg-grid{stroke:var(--line-soft);stroke-width:1;stroke-dasharray:3 4}
 .lg-ax{fill:var(--c-dim);font:600 13px var(--font-body)}
 .lg-area{fill:url(#lgfill)}
-.lg-s1{stop-color:var(--c-done);stop-opacity:.45}
-.lg-s2{stop-color:var(--c-done);stop-opacity:0}
-.lg-line{fill:none;stroke:var(--c-done);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c-done) 80%,transparent))}
-.lg-hi{fill:none;stroke:color-mix(in srgb,var(--c-done),white 40%);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transform:translateY(-1.5px)}   /* shine on top of the line, like the XP bar */
+.lg-s1{stop-color:var(--rar-common);stop-opacity:.4}
+.lg-s2{stop-color:var(--rar-common);stop-opacity:0}
+.lg-line{fill:none;stroke:url(#lgach);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(0,0,0,.4))}   /* 6.9.5: colour blends from each day's rarity colour to the next (gradient #lgach, built in drawLegacy) */
+.lg-hi{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transform:translateY(-1.5px)}   /* shine on top of the line, like the XP bar */
 .lg-dot{stroke:#000;stroke-width:2;fill:var(--rar-common)}
 .lg-dot.rar-uncommon{fill:var(--rar-uncommon)}
 .lg-dot.rar-rare{fill:var(--rar-rare)}

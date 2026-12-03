@@ -686,6 +686,8 @@ function drawLegacy(){
   const flush=()=>{if(seg.length>1){const d=seg.map((q,j)=>(j?'L':'M')+q.join(',')).join('');line+=`<path class="lg-line" d="${d}"/><path class="lg-hi" d="${d}"/>`;area+=`<path class="lg-area" d="${d}L${seg[seg.length-1][0]},${y(0)}L${seg[0][0]},${y(0)}Z"/>`}seg=[]};
   P.forEach((p,i)=>{if(p.n===null)flush();else seg.push([x(i),y(p.n)])});flush();
   /* second line: bad treats completed per day. Masked colour: dark grey on days with 0, red on days with 1 or more (the colour blends along the line between two days) */
+  /* 6.9.5: the achieved goals line takes the rarity colour of the day's dot and blends to the next day's colour (same idea as the bad treats line) */
+  let astops='';P.forEach((p,i)=>{if(p.n!==null)astops+=`<stop offset="${((x(i)-pl)/Math.max(1,W-pl-pr)).toFixed(4)}" style="stop-color:var(--rar-${p.full?p.rar:'common'})"/>`});
   let bl='',bseg=[],stops='';const span=Math.max(1,W-pl-pr);
   P.forEach((p,i)=>{if(p.b!==null)stops+=`<stop offset="${((x(i)-pl)/span).toFixed(4)}" style="stop-color:var(${p.b>=1?'--lg-bad':'--lg-bad0'})"/>`});
   const bflush=()=>{if(bseg.length>1)bl+=`<path class="lg-bline" d="${bseg.map((q,j)=>(j?'L':'M')+q.join(',')).join('')}"/>`;bseg=[]};
@@ -695,7 +697,7 @@ function drawLegacy(){
       +(p.n===null?`<circle class="lg-none" cx="${x(i)}" cy="${y(0)}" r="5"/>`:`<circle class="lg-dot rar-${p.full?p.rar:'common'}" cx="${x(i)}" cy="${y(p.n)}" r="${cur?8:6}"/><text class="lg-val" x="${x(i)}" y="${y(p.n)-14}" text-anchor="middle">${p.n}</text>`)
       +(p.b===null?'':`<circle class="lg-bdot ${p.b>=1?'hit':''}" cx="${x(i)}" cy="${y(p.b)}" r="4"/>`+(p.b>=1?`<text class="lg-bval" x="${x(i)}" y="${y(p.b)+20}" text-anchor="middle">${p.b}</text>`:''))
       +`<text class="lg-day" x="${x(i)}" y="${H-12}" text-anchor="middle">${esc(lab)}</text></g>`}).join('');
-  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Achieved goals, last 7 days"><defs><linearGradient id="lgfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lg-s1"/><stop offset="1" class="lg-s2"/></linearGradient><linearGradient id="lgbad" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0">${stops}</linearGradient></defs>${g}${area}${bl}${line}${dots}</svg>`;
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Achieved goals, last 7 days"><defs><linearGradient id="lgfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lg-s1"/><stop offset="1" class="lg-s2"/></linearGradient><linearGradient id="lgach" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0">${astops}</linearGradient><linearGradient id="lgbad" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0">${stops}</linearGradient></defs>${g}${area}${bl}${line}${dots}</svg>`;
 }
 window.addEventListener('resize',drawLegacy);
 
