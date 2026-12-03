@@ -59,12 +59,21 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
   </div>
 </div>
 <div id="tip"></div>
-<dialog id="icondlg" style="padding:0;border:none;border-radius:12px;max-width:min(96vw,480px);max-height:85vh;overflow:hidden;display:flex;flex-direction:column">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--brd)">
+<style id="icongridcss">
+#icondlg[open]{display:flex}
+#icongrid{display:grid;grid-template-columns:repeat(auto-fill,72px);justify-content:center;column-gap:8px;row-gap:12px;padding:14px 12px;overflow-y:auto;flex:1;min-height:0}
+#icongrid button{width:72px;box-sizing:border-box}
+#icondlg .icoclose{display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;flex:none;cursor:pointer}
+#icondlg .icoclose svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#icondlg .icoclose:active{transform:scale(.94)}
+#icoPrev{cursor:pointer}
+</style>
+<dialog id="icondlg" style="padding:0;border:none;border-radius:12px;width:min(calc(100vw - 24px),480px);max-width:calc(100vw - 24px);max-height:85vh;margin:auto;overflow:hidden;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;border-bottom:1px solid var(--brd)">
     <strong style="font-size:1rem">Choose icon</strong>
-    <button id="icondlgClose" class="btn" style="padding:4px 10px;font-size:.85rem">✕</button>
+    <button id="icondlgClose" class="btn icoclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
   </div>
-  <div id="icongrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:12px;overflow-y:auto;flex:1"></div>
+  <div id="icongrid"></div>
 </dialog>
 
 <dialog id="setdlg">
@@ -776,9 +785,10 @@ async function openIconGrid(){
     btn.onclick=()=>{$('#icondlg').close();pickedIcon(name)};
     grid.appendChild(btn);
   });
-  $('#icondlg').showModal();
+  $('#icondlg').showModal();grid.scrollTop=0;requestAnimationFrame(()=>{grid.scrollTop=0});
 }
 $('#bIcon').onclick=openIconGrid;
+$('#icoPrev').onclick=openIconGrid;$('#icoPrev').title='Choose an icon';
 $('#icondlgClose').onclick=()=>{$('#icondlg').close();iconTarget=null;pickField=null};
 /* color tags in the description: click wraps the selected text */
 document.querySelectorAll('.colpop [data-tag]').forEach(b=>b.onclick=()=>{const ta=$('#f_description'),k=b.dataset.tag,a=ta.selectionStart,z=ta.selectionEnd,txt=ta.value.slice(a,z)||'text';

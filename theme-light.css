@@ -192,3 +192,10 @@ html.light *::-webkit-scrollbar-thumb:hover,html.light *::-webkit-scrollbar-thum
 /* ---------- the Appearance box in Settings (needs no light class) ---------- */
 dialog label.chkrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;cursor:pointer;color:var(--c-text);font-size:15px}
 dialog label.chkrow input{display:inline-block;width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--c-action)}
+
+/* 6.9.1: common-rarity task bars were too pale on the light track - darker fill + border */
+html.light .task.rarity-common .bar i,html.light .task.rarity-common.done .bar i,
+html.light .task:not([class*="rarity-"]) .bar i{background-image:var(--gloss),linear-gradient(90deg,#8e8e96,#5c5c64 70%,#46464d);box-shadow:0 0 8px rgba(60,60,70,.35)}
+html.light .task.rarity-common .bar,html.light .task:not([class*="rarity-"]) .bar{border-color:#9a9aa2}
+/* 6.9.1: round close button of the icon picker */
+html.light #icondlg .icoclose{border-color:#d0d0d6;background:rgba(255,255,255,.96);color:#323232;box-shadow:0 2px 8px rgba(0,0,0,.12)}
