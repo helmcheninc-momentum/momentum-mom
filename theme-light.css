@@ -1,0 +1,194 @@
+/* =====================================================================
+   LIGHT THEME (6.8.3) - white and gray colour scheme, switched on in Tools > Settings > Appearance.
+   Loaded LAST, every rule starts with html.light, so with the box unticked nothing here applies.
+   Colours only: sizes, shapes, fonts, glows and animations stay exactly as in the dark theme.
+   Text and UI icons: #323232 (dimmed items lighter), XP bar: mid grey (left) to dark grey (right).
+   ===================================================================== */
+html.light{
+  color-scheme:light;
+  --c-bg:#f3f3f5;
+  --c-panel:#ffffff;
+  --c-text:#323232;
+  --c-muted:#7d7d85;
+  --c-dim:#8d8d95;
+  --c-border:#d3d3d9;
+  --c-progress:#6a6a72;
+  --c-done:#6a6a72;
+  --c-action:#55555c;
+  --c-check:#55555c;
+  --c-danger:#b8453a;
+  --c-bad:#d63a3a;
+  --c-bonus:#12a000;
+  --c-star:#d19a00;
+  --c-xp:#b8860b;
+
+  --rar-common:#8d8d93;
+  --rar-uncommon:#1ea50d;
+  --rar-rare:#1a6fd8;
+  --rar-epic:#9a3fe0;
+  --rar-legendary:#f07800;
+
+  --gloss:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 55%);
+  --gloss-xp:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 60%);
+
+  --panel-low:#f1f1f4;
+  --head-top:#ffffff;
+  --head-low:#f4f4f7;
+  --btn-top:#ffffff;
+  --btn-low:#efeff2;
+  --field:#eeeef1;
+  --line-soft:#dcdce2;
+  --bar-edge:#cfcfd6;
+  --page-top:#fbfbfc;
+
+  --ar-edge:linear-gradient(120deg,#8a8a92,#c4c4cc 45%,#6a6a72);
+  --ar-glass:linear-gradient(160deg,#ffffff,#f4f4f7);
+  --ar-line:#d9d9df;
+  --ar-glow:rgba(0,0,0,.12);
+  --ar-fill:linear-gradient(90deg,#a0a0a8,#3c3c42);          /* XP bar: mid grey on the left, dark grey on the right end */
+  --ar-fill-done:linear-gradient(90deg,#a0a0a8,#3c3c42);
+}
+
+/* ---------- page + header ---------- */
+html.light body{background:radial-gradient(ellipse 90% 60% at 80% 0%,#ffffff,transparent 60%),var(--c-bg) fixed;color:var(--c-text)}
+html.light .top{background:linear-gradient(180deg,#ffffff,rgba(243,243,245,0));border-bottom:1px solid var(--ar-line);box-shadow:none}
+html.light .lvl{background:radial-gradient(circle,#ffffff,#f0f0f3 70%);border:2px solid #323232;box-shadow:0 0 0 5px #ececf0,0 0 0 6px var(--c-border),0 0 16px rgba(0,0,0,.12);text-shadow:none;color:#323232}
+html.light .hd h1{background:var(--ar-glass);border:1px solid var(--ar-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* ---------- XP bar ---------- */
+html.light .xpbar{border:1px solid var(--bar-edge);background:#e4e4e9;box-shadow:inset 0 1px 4px rgba(0,0,0,.14)}
+html.light .xpbar i{box-shadow:0 0 12px rgba(60,60,70,.35)}
+html.light .xpbar u{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 1px),rgba(255,255,255,.65) calc(5% - 1px),rgba(255,255,255,.65) 5%)}
+html.light .xpbar b,html.light .bar b,html.light .cbar b{color:#323232;text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 6px #fff}
+html.light .xpglow{mix-blend-mode:normal;--pale:#6a6a72;background:radial-gradient(120% 220% at 50% 50%,transparent 55%,rgba(60,60,70,.12));box-shadow:inset 0 0 0 1px var(--pale),inset 0 0 12px rgba(60,60,70,.25),0 0 4px var(--pale),0 0 14px rgba(60,60,70,.4),0 0 30px rgba(60,60,70,.2)}
+html.light #xpstick.stuck::before{background:rgb(246,246,248)}
+html.light #xpstick.stuck{background:rgba(246,246,248,.94);box-shadow:0 6px 16px rgba(0,0,0,.1);border-bottom-color:#d0d0d6}
+
+/* ---------- navigation (desktop + phone chips) ---------- */
+html.light nav button:hover{border-color:#9a9aa4}
+html.light nav button.on,html.light .subnav button.on{border-color:#9a9aa4;color:#323232;background:linear-gradient(90deg,rgba(0,0,0,.07),rgba(0,0,0,.02));box-shadow:none}
+html.light nav button.sumbtn .dd,html.light .grprow .grp .dd{color:#6a6a72}
+html.light .subnav button:hover{background:rgba(0,0,0,.05);color:#323232}
+html.light nav button.cat{border-bottom-color:#dcdce2;color:#7d7d85}
+html.light nav button.cat::before{border-color:#b5b5bd}
+html.light nav button.cat:hover{color:#323232;border-bottom-color:#c4c4cc}
+html.light nav button.cat.on{color:#323232;border-bottom-color:#6a6a72;background:linear-gradient(90deg,rgba(0,0,0,.06),transparent);text-shadow:none}
+html.light nav button.cat.on::before{background:#323232;border-color:#323232;box-shadow:none}
+html.light .grprow .grp.on{border-color:#9a9aa4;color:#323232}
+html.light .grprow .grp.open{border-color:#9a9aa4;background:linear-gradient(90deg,rgba(0,0,0,.07),rgba(0,0,0,.02))}
+
+/* ---------- panels + task boxes ---------- */
+html.light .panel{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+html.light .panel h2{text-shadow:none}
+html.light h3,html.light #tip h4,html.light .cathead .cn,html.light #dtName,html.light .cname,html.light .colpop button,html.light #tip .tipstar,html.light .subnav button,html.light nav button.cat{text-shadow:none}
+html.light h3{color:#323232}
+html.light .task{box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.07)}
+html.light .panel .list .task{box-shadow:inset 0 1px 0 #fff}
+html.light .panel .task.ach:not(.done){background:rgba(246,246,248,.9);border-color:var(--ar-line)}
+html.light .panel .task.ach{box-shadow:none}
+html.light .task.done{background:linear-gradient(color-mix(in srgb,var(--rc) 14%,#ffffff),color-mix(in srgb,var(--rc) 6%,#f4f4f6));border-color:var(--rc);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px color-mix(in srgb,var(--rc) 25%,transparent)}
+html.light .nm{color:#323232}
+html.light .ico{background:radial-gradient(circle,#f6f6f8,#dcdce2);box-shadow:0 0 8px rgba(0,0,0,.12),inset 0 0 8px rgba(0,0,0,.14)}
+html.light .cathead:hover,html.light .catfold.open>.cathead{border-color:#9a9aa4}
+
+/* ---------- progress bars ---------- */
+html.light .bar{background:#e7e7ec;box-shadow:inset 0 1px 4px rgba(0,0,0,.14)}
+html.light .bar i{box-shadow:0 0 10px rgba(60,60,70,.3)}
+html.light .bar.gold i,html.light .done .bar i{box-shadow:0 0 10px rgba(60,60,70,.3)}
+html.light .task .bar i,html.light .task.done .bar i{background-image:var(--gloss),linear-gradient(90deg,color-mix(in srgb,var(--rc),white 55%),color-mix(in srgb,var(--rc),white 25%) 70%,var(--rc));box-shadow:0 0 10px color-mix(in srgb,var(--rc) 45%,transparent)}
+html.light .task .bar{border-color:color-mix(in srgb,var(--rc) 60%,#ffffff)}
+html.light .task.done.badtask .bar i{background-image:var(--gloss),linear-gradient(90deg,#f2a8a8,#d63a3a);box-shadow:0 0 10px rgba(214,58,58,.4)}
+html.light .cbar i{background-color:transparent;background-image:var(--gloss-xp),var(--ar-fill)}
+
+/* ---------- check button ---------- */
+html.light .claim{color:#323232;background:linear-gradient(180deg,#ffffff,#f1f1f4) padding-box,var(--ar-edge) border-box;box-shadow:0 0 0 4px rgba(0,0,0,.03),0 0 10px rgba(0,0,0,.08),inset 0 0 10px rgba(0,0,0,.05)}
+html.light .claim:hover:not(:disabled){color:#000;box-shadow:0 0 0 6px rgba(0,0,0,.05),0 0 18px rgba(0,0,0,.18),inset 0 0 14px rgba(0,0,0,.08)}
+html.light .claim.bonus{background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#37a0d8) 12%,#ffffff),color-mix(in srgb,var(--rc,#37a0d8) 5%,#f4f4f7)) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--rc,#37a0d8),black 15%),color-mix(in srgb,var(--rc,#37a0d8),white 25%) 50%,var(--rc,#37a0d8)) border-box;color:color-mix(in srgb,var(--rc,#37a0d8),black 28%);box-shadow:0 0 0 4px color-mix(in srgb,var(--rc,#37a0d8) 8%,transparent),0 0 14px color-mix(in srgb,var(--rc,#37a0d8) 28%,transparent),inset 0 0 12px color-mix(in srgb,var(--rc,#37a0d8) 14%,transparent)}
+html.light .task.done .claim.bonus:hover:not(:disabled){color:color-mix(in srgb,var(--rc),black 45%);box-shadow:0 0 0 6px color-mix(in srgb,var(--rc) 12%,transparent),0 0 24px color-mix(in srgb,var(--rc) 50%,transparent),inset 0 0 16px color-mix(in srgb,var(--rc) 25%,transparent)}
+html.light .claim:disabled{color:#a0a0a8;background:linear-gradient(180deg,#f7f7f9,#eeeef1) padding-box,linear-gradient(120deg,#dcdce2,#dcdce2) border-box;box-shadow:none}
+html.light .task.done .claim.capped{color:color-mix(in srgb,var(--rc),black 30%);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,#ffffff),#ffffff) padding-box,linear-gradient(120deg,color-mix(in srgb,var(--rc),black 15%),color-mix(in srgb,var(--rc),white 30%) 50%,var(--rc)) border-box;box-shadow:0 0 0 4px color-mix(in srgb,var(--rc) 8%,transparent),0 0 16px color-mix(in srgb,var(--rc) 35%,transparent),inset 0 0 12px color-mix(in srgb,var(--rc) 16%,transparent)}
+html.light .task.done .claim:disabled{box-shadow:0 0 16px color-mix(in srgb,var(--rc) 40%,transparent)}
+html.light .task.done.badtask .claim:disabled{box-shadow:0 0 14px rgba(214,58,58,.35)}
+
+/* ---------- small round buttons (star / undo / edit / burger) ---------- */
+html.light .side button{background:radial-gradient(circle at 35% 30%,#ffffff,#ececf0);color:#323232}
+html.light .side button:hover:not(:disabled){color:#000;border-color:#9a9aa4;box-shadow:0 0 10px rgba(0,0,0,.18)}
+html.light .side button:disabled{border-color:#dcdce2}
+html.light .side button.star.on{color:var(--c-star);text-shadow:none}
+html.light .task>.more i{background:#323232;box-shadow:0 -6px 0 #323232,0 6px 0 #323232}
+html.light .task>.more[aria-expanded=true]{border-color:#9a9aa4;box-shadow:0 0 10px rgba(0,0,0,.18)}
+
+/* ---------- buttons, date, popups ---------- */
+html.light .btn,html.light .navbtn,html.light .cal-grid button{color:#323232}
+html.light .btn:hover,html.light .navbtn:hover{color:#000;border-color:#9a9aa4;box-shadow:0 0 10px rgba(0,0,0,.14)}
+html.light .btn.primary{color:#323232;background:linear-gradient(180deg,#ffffff,#f1f1f4) padding-box,var(--ar-edge) border-box;box-shadow:0 0 10px rgba(0,0,0,.1)}
+html.light .btn.danger{color:var(--c-danger)}
+html.light .datepill:hover{border-color:#9a9aa4}
+html.light .cal-pop,html.light dialog,html.light .checkin{background:linear-gradient(160deg,#ffffff,#f3f3f6);box-shadow:0 10px 36px rgba(0,0,0,.18)}
+html.light dialog::backdrop{background:rgba(40,40,50,.38)}
+html.light .toast,html.light #tip{background:rgba(255,255,255,.97);box-shadow:0 4px 18px rgba(0,0,0,.16)}
+html.light .cal-grid button.done{background:linear-gradient(color-mix(in srgb,var(--rc) 14%,#ffffff),color-mix(in srgb,var(--rc) 6%,#f4f4f6));border-color:var(--rc);box-shadow:0 0 8px color-mix(in srgb,var(--rc) 25%,transparent)}
+html.light #csvName b{color:#323232}
+html.light .navtools .tools{background:linear-gradient(160deg,#ffffff,#f3f3f6);box-shadow:0 10px 36px rgba(0,0,0,.18)}
+html.light .navtools #bTools{box-shadow:0 4px 14px rgba(0,0,0,.14)}
+html.light dialog input[type=range],html.light dialog input[type=checkbox]{accent-color:#55555c}
+
+/* ---------- bottom tab bar, up arrow, update banner ---------- */
+html.light #tabbar .tabpill{border-color:#d0d0d6;background:rgba(255,255,255,.94);box-shadow:0 6px 22px rgba(0,0,0,.13)}
+html.light #tabbar .tab{color:#8a8a92}
+html.light #tabbar .tab.on,html.light #tabbar .settab.toolsopen{color:#323232;background:#ececf0;box-shadow:inset 0 0 0 1px #bdbdc6}
+html.light #tabbar .tab.on svg{filter:none}
+html.light #tabbar .tab.toolsopen .gear{filter:none}
+html.light #toTop{border-color:#d0d0d6;background:rgba(255,255,255,.96);color:#323232;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+html.light #updBar{border-color:#9a9aa4;background:linear-gradient(160deg,#ffffff,#f0f0f3);color:#323232;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+html.light #updBar span{color:#6a6a72}
+
+/* ---------- Codex ---------- */
+html.light .codex .ctile{background:linear-gradient(160deg,#ffffff,#f6f6f8);border-color:#d3d3d9}
+html.light .codex .rbtn{background:color-mix(in srgb,var(--rc) 12%,#ffffff)}
+html.light .codex .rbtn.on{background:color-mix(in srgb,var(--rc) 24%,#ffffff)}
+html.light .codex .rbub{background:rgba(255,255,255,.95)}
+html.light .codex .ccard{background:linear-gradient(160deg,#ffffff,#f4f4f7)}
+html.light .codex .chip{background:rgba(0,0,0,.05)}
+html.light .codex .cedgrid{border-top-color:rgba(0,0,0,.08)}
+html.light .codex .cstep button{background:rgba(0,0,0,.05)}
+html.light .codex .cstep button:active{background:rgba(0,0,0,.13)}
+html.light .codex .ccat::after{background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,.04))}
+html.light .ctab td{border-bottom-color:var(--line-soft)}
+html.light .ctab tr.orow{background:rgba(255,255,255,.9)}
+
+/* ---------- Inventory ---------- */
+html.light .invgrid{background:linear-gradient(#ececef,#e2e2e6);box-shadow:inset 0 1px 6px rgba(0,0,0,.1)}
+html.light .slot.empty{background:radial-gradient(circle at 50% 40%,#f6f6f8,#e4e4e8 70%);border-color:#d0d0d6;box-shadow:inset 0 0 8px rgba(0,0,0,.08)}
+html.light .missrow{background:rgba(255,255,255,.7);border-color:#dcdce2}
+html.light .slot.missing .ico{border-color:color-mix(in srgb,var(--rc) 40%,#cfcfd4)}
+
+/* ---------- History graph ---------- */
+html.light .chart{box-shadow:inset 0 1px 4px rgba(0,0,0,.1)}
+html.light .lg-dot,html.light .lg-bdot{stroke:#ffffff}
+html.light .lg-val,html.light .lg-bval{stroke:#ffffff}
+
+/* ---------- glows that were drawn with "screen" blending (invisible on light) ---------- */
+html.light .task.achbox.some::before,html.light .task.achbox.some .ico::after{--pale:color-mix(in srgb,var(--rc),white 10%);mix-blend-mode:normal}
+html.light .task-ghost{background-color:#ffffff;animation-name:taskDoneL}
+html.light .task-ghost.replay{animation-name:taskReplayL}
+html.light .flyico{background:#ffffff}
+@keyframes taskDoneL{
+  0%{transform:scale(1);opacity:1}
+  22%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px rgba(0,0,0,.25)}
+  62%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px rgba(0,0,0,.25)}
+  100%{transform:scale(calc(1 + .09*var(--k,1)),1.09);opacity:0;box-shadow:0 0 0 2px var(--rc),0 0 70px color-mix(in srgb,var(--rc) 0%,transparent)}}
+@keyframes taskReplayL{
+  0%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 transparent}
+  22%,55%{transform:scale(calc(1 + .07*var(--k,1)),1.07);opacity:1;box-shadow:0 0 0 2px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 85%,transparent),0 0 110px color-mix(in srgb,var(--rc) 50%,transparent),0 24px 60px rgba(0,0,0,.25)}
+  90%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 transparent}
+  100%{transform:scale(1);opacity:0;box-shadow:0 0 0 0 transparent}}
+
+/* ---------- scrollbars ---------- */
+html.light *::-webkit-scrollbar-thumb{background:rgba(0,0,0,.14)}
+html.light *:hover::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28)}
+html.light *::-webkit-scrollbar-thumb:hover,html.light *::-webkit-scrollbar-thumb:active{background:rgba(0,0,0,.5)}
+
+/* ---------- the Appearance box in Settings (needs no light class) ---------- */
+dialog label.chkrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;cursor:pointer;color:var(--c-text);font-size:15px}
+dialog label.chkrow input{display:inline-block;width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--c-action)}

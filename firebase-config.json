@@ -1,5 +1,6 @@
 {
   "enabled": true,
   "apiKey": "AIzaSyAdNLFByTWIS1H0CpwATw-aasEzn9dZXqg",
-  "projectId": "momentum-mom"
+  "projectId": "momentum-mom",
+  "googleClientId": "400387077774-mbddj8gd1lf3ejf5k0ks9sr7799c70vr.apps.googleusercontent.com"
 }
