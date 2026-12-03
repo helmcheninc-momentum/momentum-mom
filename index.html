@@ -19,6 +19,11 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
 <link rel="stylesheet" href="arcane.css">
 <link rel="stylesheet" href="style_mobile.css">
 <link rel="stylesheet" href="theme-light.css">   <!-- 6.8.3: light colour scheme, only active with html.light (Tools > Settings > Appearance) -->
+<script>/* dev only (dev.html iPad frames, URL has ?ipad): make a desktop browser with a mouse behave like a touch iPad - the iPad layout is tied to (hover:none)+(pointer:coarse), so the stylesheets and matchMedia are rewritten to ignore that part */
+if(/[?&]ipad\b/.test(location.search)){const Q='(min-width:861px) and (hover:none) and (pointer:coarse)',R='(min-width:861px)';
+  document.querySelectorAll('link[rel=stylesheet][href$=".css"]').forEach(l=>{if(/^https?:\/\/fonts/.test(l.href))return;try{const x=new XMLHttpRequest();x.open('GET',l.href,false);x.send();if(x.status===200||x.status===0){const st=document.createElement('style');st.textContent=x.responseText.split(Q).join(R);l.replaceWith(st)}}catch(e){}});
+  const mm=window.matchMedia.bind(window);window.matchMedia=q=>mm(typeof q==='string'?q.split(Q).join(R):q)}
+</script>
 </head>
 <body>
 <header class="top">
@@ -387,7 +392,7 @@ document.addEventListener('click',e=>{
 /* desktop layout: the bars of the Achieved Goals / Bad Treats boxes stay centered in their box, but start exactly where the bars of the task boxes start (same left end) */
 function alignAchBars(){
   const bars=[...document.querySelectorAll('.task.ach .bar.rowbar')];bars.forEach(b=>b.style.width='');
-  if(!matchMedia('(min-width:861px)').matches)return;
+  if(!matchMedia('(min-width:861px)').matches||matchMedia('(min-width:861px) and (hover:none) and (pointer:coarse)').matches)return;   /* 6.9.12: iPad uses the phone layout - bars simply fill their column */
   const ref=document.querySelector('.task:not(.ach) .bar.rowbar');if(!ref||!bars.length)return;const L=ref.getBoundingClientRect().left;
   bars.forEach(b=>{const r=b.getBoundingClientRect(),w=2*(r.left+r.width/2-L);if(w>40&&r.width>0)b.style.width=w+'px'});
 }
