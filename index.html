@@ -37,7 +37,7 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
         <button class="btn primary" id="bNew">+ New task</button>
         <button class="btn primary" id="bSendNas" title="Home Wi-Fi only: uploads tasks.csv + the days log straight to the NAS (no Drive, no share sheet)">⇪ Send to NAS (home Wi-Fi)</button>
         <button class="btn" id="bSettings" title="Daily goal target and other settings">Settings</button>
-        <details class="more" id="moreTools"><summary>Advanced</summary>
+        <div class="more advwrap" id="moreTools">
         <div class="advtools">
           <button class="btn" id="bOpen" title="Pick tasks.csv, days.csv or both (Ctrl-click)">Open CSV</button>
           <button class="btn" id="bLoad" title="Load tasks.csv and days.csv from this app folder (copy them there with the Files app first)">Load CSVs from app folder</button>
@@ -49,7 +49,8 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
           <button class="btn" id="bScale" title="Change how much XP each level needs">XP scaling</button>
           <button class="btn danger" id="bResetDay" title="Set all checks of the displayed day back to zero">Reset this day</button>
           <button class="btn danger" id="bReset" title="Delete all day records and set progress back to zero">Reset progress</button>
-        </div></details>
+        </div>
+        <div class="advsum" id="advSum" role="button" tabindex="0">Advanced</div></div>   <!-- 6.9.10: list opens ABOVE its button, so the button does not jump -->
         <div id="csvName"></div>   <!-- 6.5.4: last opened files, below all buttons, above the version -->
         <div id="verTag" title="App version - see CHANGELOG.md"></div>
         
@@ -268,7 +269,7 @@ async function pickWith(fn,opt){try{return await fn({...opt,...where()})}catch(e
 let csvNames={t:'',d:''};try{csvNames={...csvNames,...JSON.parse(localStorage.getItem('ps_names')||'{}')}}catch(e){}
 function setNames(){try{localStorage.setItem('ps_names',JSON.stringify(csvNames))}catch(e){}
   const el=$('#csvName');if(!el)return;
-  el.innerHTML=(csvNames.t||csvNames.d)?'Last opened'+(csvNames.t?`<br>Tasks: <b>${esc(csvNames.t)}</b>`:'')+(csvNames.d?`<br>Days: <b>${esc(csvNames.d)}</b>`:''):'No CSV opened yet'}
+  el.innerHTML=(csvNames.t||csvNames.d)?'Last opened'+(csvNames.t?`<br class="nl"> Tasks: <b>${esc(csvNames.t)}</b>`:'')+(csvNames.d?`<br class="nl"> Days: <b>${esc(csvNames.d)}</b>`:''):'No CSV opened yet'}
 function ingest(text,handle,name){const n=(handle&&handle.name)||name||'';if(kindOf(text)==='days'){loadDays(text);fhD=handle;csvNames.d=n}else{loadTasks(text);fh=handle;csvNames.t=n}setNames();status('↧ Loaded '+(n||'CSV'))}
 $('#bOpen').onclick=async()=>{
   if(!window.showOpenFilePicker)return $('#file').click();
@@ -882,6 +883,7 @@ let sndTest=[];
 $('#bSndTest').onclick=()=>{sndTest.forEach(clearTimeout);sndTest=[1,2,3,4].map((c,i)=>setTimeout(()=>SND('check',c,4),i*1000))};
 /* "Choose…" in Settings: only the file name is filled in (the app looks in icons/rarity/ first, then icons/) */
 document.querySelectorAll('#setbody [data-pick]').forEach(b=>b.onclick=()=>{pickField=$('#'+b.dataset.pick);$('#bIcon').onclick()});
+{const w=$('#moreTools'),h=$('#advSum');h.onclick=()=>w.classList.toggle('open');h.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();w.classList.toggle('open')}}}
 $('#bSettings').onclick=()=>{document.querySelectorAll('#setbody details.setsec').forEach(d=>d.open=false);   /* 6.9.8: only the headlines show when the window opens */
   Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}};
 $('#setCancel').onclick=()=>$('#setdlg').close();
