@@ -4,6 +4,7 @@ self.FILES=[
 "arcane.css",
 "days.csv",
 "default-setup.json",
+"easy-read.css",
 "files.js",
 "firebase-config.json",
 "hooks.js",

@@ -1,0 +1,21 @@
+/* 6.9.14: "Easy-Read" (Tools > Settings > Appearance) - html.easy. A bold, plain sans-serif font, bigger/bolder names, no text shadows and stronger contrast.
+   Sizes are tuned so task names wrap into the same number of lines as before - nothing moves. Works with both colour themes. */
+html.easy{--font-head:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html.easy,html.easy *{font-family:var(--font-body)!important}
+html.easy body{font-weight:600}
+html.easy *{-webkit-text-stroke:0!important;text-shadow:none!important}
+html.easy h2,html.easy h3,html.easy h4,html.easy .nm,html.easy .l,html.easy nav button.cat,html.easy .cathead .cn,html.easy .sechd,html.easy .subnav button,html.easy .claim,html.easy .checkin p,html.easy .tab,html.easy .lvl{font-weight:700!important}
+html.easy .sub,html.easy small,html.easy .bn{font-weight:600!important;font-style:normal!important}
+html.easy .nm{letter-spacing:0!important;font-size:16.5px!important;line-height:1.2!important}
+html.easy .sub{font-size:14px!important}
+html.easy button.grp,html.easy nav button.cat{letter-spacing:0!important}
+html.easy #tabbar .tab{letter-spacing:.02em!important;font-weight:700!important}
+html.easy .panel h2,html.easy .hd h1{letter-spacing:.04em!important}
+html.easy .bar b{font-weight:700!important}
+/* stronger contrast */
+html.easy:not(.light){--c-muted:#d3cbe8;--c-dim:#b3abcf}
+html.light.easy{--c-muted:#34343c;--c-dim:#52525c}
+html.light.easy #tabbar .tab{color:#3a3a44!important}
+html.light.easy #tabbar .tab.on{color:#101014!important}
+html.light.easy nav button.cat,html.light.easy .subnav button,html.light.easy button.grp,html.light.easy .navbtn,html.light.easy .navtop button{color:#222228!important}
+html.light.easy .bar b{color:#111!important}

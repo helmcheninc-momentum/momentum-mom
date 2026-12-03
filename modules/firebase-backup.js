@@ -269,7 +269,7 @@ Momentum.module({
     function startFresh() {
       const tt = window.T || (x => x);
       if (!confirm(tt('Delete all data on this device and start empty? The cloud backup is not touched.'))) return;
-      try { Object.keys(localStorage).forEach(k => { if (/^ps_|^progression\./.test(k) && k !== 'ps_theme' && k !== 'ps_lang' && k !== 'ps_name') localStorage.removeItem(k); }); } catch (e) {}
+      try { Object.keys(localStorage).forEach(k => { if (/^ps_|^progression\./.test(k) && k !== 'ps_theme' && k !== 'ps_lang' && k !== 'ps_name' && k !== 'ps_easy') localStorage.removeItem(k); }); } catch (e) {}
       ls(CLOUD_KEY, null); ls(SYNCED, null); location.reload();
     }
     window.Momentum.firebase = {
