@@ -519,3 +519,12 @@ dialog small{display:block;margin-top:3px;font-size:12px;color:var(--c-dim)}
 .slot.missing.sel{outline:2px solid var(--rc,var(--c-text));outline-offset:2px;border-radius:4px}
 .slot.missing.sel .ico>*{filter:none!important;opacity:1!important}   /* the selected item lights up */
 .slot .mstar{position:absolute;top:-6px;right:-6px;font-style:normal;font-size:14px;color:var(--rar-legendary);text-shadow:1px 1px 0 #000;pointer-events:none}
+
+/* 6.9.4: "My Name:" label at the right edge of the top bar. Wide screens: Momentum | calendar | name. Phones: Momentum ... name, calendar on its own line below */
+.hd h1 .who{margin-left:auto;order:2;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;letter-spacing:.04em;opacity:.85;text-align:right}
+.hd h1 .who[hidden]{display:none}
+.hd h1.hasname .cal{margin:0 auto}
+@media(max-width:860px){
+  .hd h1.hasname .who{order:1;flex:1;margin-left:auto}
+  .hd h1.hasname .cal{order:2;margin:0}
+}

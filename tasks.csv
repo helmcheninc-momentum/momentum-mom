@@ -1,47 +1,66 @@
 ﻿id;type;category;name;icon;rarity;description;goal;max_per_day;daily_max;xp;start_progress;star
-t17958963032420;chore;ESSENTIAL LIVING;"Drink This Fancy ""Staatl. Fachingen"" Bottle of Water";icons/water.jpg;rare;"You can fill the <r>""Staatl. Fachingen"" Bottle</r> as many times as You want in a day. But do NOT forget to drink it!";3;3;4;48;0;1
-t17958972435740;treat;ENTERTAINMENT;Play Our Favourite Game for Some Time (15min);icons/playtime.png;common;You earned it! Jump in for a quick <uc>15 minute</uc> round of our favourite game - then get back to the grind.;4;4;8;2;0;1
-t17959024454900;chore;OUTDOORS;Go Get Some Fresh Air and Go For a Walk (a 15min);icons/walk.jpg;uncommon;It's important to get some fresh air from time to time. Just put the <uc>warm jacket</uc> on and go for a quick walk. Remember u can have ur <l>cigarette</l> also while moving a bit.;4;4;12;24;0;1
-t17959082422080;chore;LIVING;Manage to Clean-Up a Little Surplus;icons/sort.jpg;uncommon;It's difficult to clean everything at once. So remember, just pick something up and store it away - everytime you walk through ur flat.;1;1;4;70;0;1
-t17959084275810;chore;LIVING;Come on! Why did u even buy this DYSON?;icons/dust.jpg;common;Just Vacuum something...;2;1;2;5;0;
-t17959132753160;treat;ENTERTAINMENT;Rocket League, It's a Dream - And You Have to Work for IT!;icons/rocket.png;common;Only by playing the Game you will never get better. Try to practice certain skills and mechanics for a couple of minutes;2;2;4;17;0;
-t17959232643810;chore;ESSENTIAL LIVING;Wash up you filthy Peon;icons/clean.jpg;uncommon;Hop in the shower and wash the day off. A fresh Peon is a happy Peon.;1;1;1;65;0;1
-t17959235683490;bad treat;LIVING;Goon.;icons/goon.jpg;epic;Stop the <r>f***ing gooning</r> - you can spend your time in better ways!;1;1;2;200;0;
-t17959269586960;bad treat;GAMING;Do NOT Spend too much time gaming!;icons/playtime.png;common;One more round turns into five real quick. Know when to <r>stop</r> and save some time for the real world.;4;4;4;50;0;
-t17959271442480;treat;DRINKS;Grab a coffee outside!;icons/coffee.jpg;rare;Get out of your four walls! Sit down somewhere nice with a coffee and watch the world go by.;1;1;1;130;0;1
-t17959272793160;chore;FITNESS;Grab those Weights and get ur Body moving (10 minutes);icons/dumbbell.jpg;rare;Grab the <uc>dumbbells</uc> and do a quick set. A few reps are always better than none.;1;2;5;95;0;1
-t17959274219470;chore;FITNESS;Run Forest !!;icons/run.jpg;epic;Run, Forest, Run! Lace up your shoes, hit the road and clear your head. Hard to start - but you will never regret it afterwards!;1;1;0;840;0;
-t17959275312750;chore;HEALTH;Tend your Wounds my Brave Wolf;icons/heal.jpg;uncommon;Don't ignore the little injuries. Tend to them carefully so you can stay strong for the next hunt.;2;2;3;65;0;1
-t17959280053470;chore;FOOD;Just grab a Banana First!;icons/banana.png;common;Before anything else, eat a banana. Your stomach will thank you.;2;1;2;35;0;1
-t17959280897950;chore;FOOD;Put that Alessi Pan to good use!;icons/cooking.jpg;rare;Cook yourself a proper meal in the <r>Alessi Pan</r>. It's too beautiful to just hang on the wall!;1;1;2;180;0;
-t17959282495300;treat;FOOD;CAKE TIME !;icons/cake.jpg;uncommon;Cake is not a meal, but it is a celebration. Have a piece and enjoy the moment.;1;1;2;85;0;1
-t17959514605230;chore;ESSENTIAL LIVING;Brush them Teeth Ma‘n !;icons/teeth.jpg;uncommon;Grab the toothbrush and give those teeth a proper clean. Fresh breath, happy smile.;2;2;3;55;0;1
-t17959528233090;bad treat;LIVING;Cigarettes;icons/cig.jpg;legendary;Every <l>cigarette</l> counts. Try to smoke fewer than yesterday - your lungs will thank you.;11;11;20;120;0;1
-t17959529744260;treat;CREATIVE;Draw a Page Full of Gemuse (1 Page);icons/draw.jpg;rare;Practice makes the artist. One full page of <r>Gemüse</r> sketches - shapes, shadows, details.;2;2;5;150;0;
-t17959571965820;chore;TIMING;Wake-Up before 9am;icons/time.jpg;rare;No snoozing! Get up before 9am and start the day on your own terms.;30;1;1;680;0;
-t17959576961750;treat;CREATIVE;Write Something... (4 pages);icons/write.jpg;rare;Grab a pen and fill 4 pages. Thoughts, stories, ideas - anything goes, just keep writing.;10;2;0;80;0;
-t17959577682960;chore;LIVING;Read that Book You wanted... (2 Pages);icons/write2.jpg;rare;Put the phone away and read 2 pages. Your brain will love you for it.;10;5;20;75;0;
-t17959588770170;chore;FOOD;Come on! Grab a Snack.;icons/cheese.jpg;common;Don't let your stomach run empty. Grab some <uc>cheese</uc>, nuts or fruit for a quick bite.;10;3;5;28;0;
-t17959595428040;chore;TIMING;Go and just Sleep. (before 12am);icons/sleep.jpg;rare;No 'one more episode'. Lights out before 12am.;10;1;1;680;0;
-t17959596816980;chore;FOOD;Drink that warm cozy Tea;icons/tea.jpg;uncommon;Brew a warm cup of tea, wrap yourself in a blanket and enjoy a cozy little moment.;10;1;3;40;0;1
-t17960439792410;chore;FOOD;Probably Expensive and with a little Work, But Neccessary;icons/bag.jpg;epic;Write a list, hit the store and buy what you actually need. A little effort now saves you from <r>empty-fridge panic</r> later.;10;1;1;280;0;
-t17959700000010;chore;LIVING;Make Your Bed, Soldier!;icons/bed.jpg;common;Start the day with a win. Straighten the sheets, fluff the pillow and make your <uc>camp</uc> look like a proper inn room. A made bed is the first quest done.;1;1;1;40;0;
-t17959700000011;chore;LIVING;Do the Dishes Before They Evolve;icons/food.jpg;uncommon;Don't let the dishes grow into something that bites back. Wash or load a few plates and give the sink its <uc>sparkle</uc> back.;2;1;3;40;0;
-t17959700000012;chore;LIVING;Laundry Quest;icons/laudry.jpg;uncommon;Wash it, dry it or put it away - every step counts. Your future self will thank you for having <uc>clean cloth</uc> ready for the next adventure.;1;1;2;30;0;1
-t17959700000013;chore;FITNESS;Stretch It Out (5 min);icons/protein.jpg;common;Roll out the mat and loosen those stiff joints. Five minutes of stretching keeps your body ready for the <uc>next quest</uc>.;2;2;3;45;0;1
-t17959700000014;chore;FOOD;Eat Your Greens (or Any Veg);icons/veg.jpg;uncommon;Every hero needs their greens. Put some <uc>vegetables</uc> on your plate - broccoli, carrots, anything that grew in the ground.;3;3;4;45;0;1
-t17959700000016;treat;CREATIVE;Daily Doodle (10 min);icons/book.jpg;common;No pressure, no perfection. Grab a pencil and doodle for 10 minutes - a little creative break you earned.;3;3;3;50;0;
-t17960713862820;chore;TIMING;Go and just Sleep. (before 1am);icons/sleep.jpg;uncommon;No 'one more episode'. Lights out before 12am.;10;1;1;140;0;
-t17960714068270;chore;TIMING;Go and just Sleep. (before 2am);icons/sleep.jpg;common;No 'one more episode'. Lights out before 12am.;10;1;1;40;0;
-t17960807643110;treat;ENTERTAINMENT;Watch some Comedian (15min);icons/voodoo.jpg;common;You earned it! Jump in for a quick <uc>15 minute</uc> round of our favourite game - then get back to the grind.;4;2;8;20;0;
-t17960869331730;bad treat;TIMING;Never go to Sleep;icons/sleep.jpg;rare;"You really don't like to go to sleep early. This way would will stay having a hard time to check ""Early Bird"" in the morning";10;1;1;40;0;
-t17961303174080;chore;LIVING;Paper Work. Is important Work;icons/paper.jpg;uncommon;;10;2;0;120;0;1
-t17961377993600;treat;FOOD;PIZZA TIME !;icons/pizza.jpg;uncommon;Cake is not a meal, but it is a celebration. Have a piece and enjoy the moment.;1;1;1;85;0;
-t17961378435490;treat;FOOD;PIZZA TIME ! NAPOLI CUSTOMS;icons/pizza.jpg;rare;Cake is not a meal, but it is a celebration. Have a piece and enjoy the moment.;1;1;1;145;0;
-t17961403680360;treat;DRINKS;Grab a coffee!;icons/coffee.jpg;common;Get out of your four walls! Sit down somewhere nice with a coffee and watch the world go by.;1;1;2;40;0;
-t17961417649130;chore;HEALTH;Breath it out! (5min);icons/rested.jpg;common;Roll out the mat and loosen those stiff joints. Five minutes of stretching keeps your body ready for the <uc>next quest</uc>.;2;2;3;45;0;1
-t17961613293770;chore;FOOD;ROUGETTE with Bread!;icons/onion_soup_256.png;rare;Cook yourself a proper meal in the <r>ROUGETTE MINI</r>. It's too beautiful to just hang on the wall!;1;1;1;210;0;
-t17962102869080;chore;TIMING;Wake-Up before 9.30am;icons/time.jpg;uncommon;No snoozing! Get up before 9am and start the day on your own terms.;30;1;1;140;0;
-t17962103374370;chore;TIMING;Wake-Up before 10am;icons/time.jpg;common;No snoozing! Get at least up before the clock grows a second digit!;30;1;1;40;0;
-t17962115533260;chore;LIVING;Put that filthy Trash outside! Throw it away for good!;icons/dust.jpg;uncommon;Grab that <uc> yellow bag </uc> and trow it out! Or maybe it‘s just the cramed <uc> cartboard box </>. Either way it has to go!;2;1;1;70;0;1
-t17962122923770;treat;FINANCE;TIME IS MONEY!;icons/inv_ingot_03.jpg;uncommon;Take care of your money. Make sure all accounts are balanced and you manage your wins.;1;1;1;85;0;
+t17958963032420;chore;GRUNDBEDARF;Wasser marsch!;icons/water.jpg;rare;Füll deine <r>Wasserflasche</r> auf und trink sie leer. Ein Glas vor jedem Essen macht wach – und schon ein bisschen satt.;3;3;4;48;0;1
+t17959232643810;chore;GRUNDBEDARF;Duschen – Frische-Upgrade;icons/clean.jpg;uncommon;Ab unter die Dusche und den Tag abwaschen. Frisch fühlt man sich gleich zehn Jahre jünger.;1;1;1;65;0;1
+t17959514605230;chore;GRUNDBEDARF;Zähneputzen mit Balance-Bonus;icons/teeth.jpg;uncommon;Gründlich putzen – und dabei abwechselnd auf <uc>einem Bein</uc> stehen. Trainiert ganz nebenbei das Gleichgewicht.;2;2;3;55;0;1
+t17959700000010;chore;ALLTAG;Bett machen – Hotel-Feeling;icons/bed.jpg;common;Laken glattziehen, Kissen aufschütteln. Ein gemachtes Bett ist die erste erledigte Aufgabe des Tages.;1;1;1;40;0;
+t17959082422080;chore;ALLTAG;Klein-Klein-Aufräumen;icons/sort.jpg;uncommon;Alles auf einmal ist zu viel. Jedes Mal, wenn du durch die Wohnung gehst, eine Sache mitnehmen und wegräumen – das sind auch Schritte!;1;1;4;70;0;1
+t17959084275810;chore;ALLTAG;Staubsauger-Workout;icons/dust.jpg;common;Saugen zählt auch als Sport! Mindestens einen Raum durchsaugen – mit Schwung aus der Hüfte.;2;1;2;30;0;
+t17959700000011;chore;ALLTAG;Abwasch, bevor er Wurzeln schlägt;icons/food.jpg;uncommon;Lass das Geschirr nicht zum Berg werden. Ein paar Teller spülen oder die Spülmaschine einräumen – und die Spüle <uc>glänzt</uc> wieder.;2;1;3;40;0;
+t17959700000012;chore;ALLTAG;Wäsche-Mission;icons/laudry.jpg;uncommon;Waschen, aufhängen oder wegräumen – jeder Schritt zählt.;1;1;2;30;0;1
+t17962115533260;chore;ALLTAG;Müll raus – Extraschritte inklusive;icons/dust.jpg;uncommon;Den <uc>gelben Sack</uc> oder den vollen Karton schnappen und raus damit. Kleiner Umweg zur Tonne erlaubt!;2;1;1;70;0;1
+t17961303174080;chore;ALLTAG;Papierkram bändigen;icons/paper.jpg;uncommon;Briefe öffnen, Formulare ausfüllen, Unterlagen abheften. Lästig – aber danach ist der Kopf frei.;10;1;2;120;0;1
+t17960439792410;chore;ALLTAG;Einkaufen – am liebsten zu Fuß;icons/bag.jpg;epic;Mit Liste losgehen und kaufen, was wirklich gebraucht wird – viel <uc>Frisches</uc>, wenig Naschkram. Zu Fuß oder mit dem Rad gibt's Bewegung gratis dazu.;10;1;1;280;0;
+t17962122923770;chore;ALLTAG;Kassensturz;icons/inv_ingot_03.jpg;uncommon;Kontoauszüge prüfen, Rechnungen bezahlen, Ausgaben im Blick behalten.;1;1;1;85;0;
+t17959577682960;chore;ALLTAG;Leseratten-Pause (10 Seiten);icons/write2.jpg;rare;Handy weg, Buch auf. Zehn Seiten nur für dich.;10;1;2;75;0;
+t17959024454900;chore;BEWEGUNG;Frischluft-Runde (15 Min);icons/walk.jpg;uncommon;Jacke an, raus und eine Runde um den Block. Frische Luft weckt mehr als jeder Kaffee.;4;2;4;40;0;1
+t17959274219470;chore;BEWEGUNG;Die große Runde (45 Min);icons/run.jpg;epic;Ein richtig langer Spaziergang – gern zügig, gern ins Grüne. Der Anfang ist schwer, hinterher bereut man es nie!;1;1;1;250;0;
+t17963000000101;chore;BEWEGUNG;Verdauungsspaziergang (10 Min);🚶‍♀️;common;Nach dem Essen nicht gleich aufs Sofa – zehn Minuten gehen hilft der Verdauung und hält den <uc>Blutzucker</uc> ruhig.;2;2;3;35;0;1
+t17963000000102;chore;BEWEGUNG;Schrittzähler-Heldin (7.000 Schritte);👟;rare;Siebentausend Schritte über den Tag verteilt. Jeder Weg zählt – Einkauf, Treppe, Umweg.;1;1;1;150;0;1
+t17963000000103;chore;BEWEGUNG;Treppe statt Fahrstuhl;🪜;common;Der Aufzug hat heute frei. Jede Treppe ist ein kleines Beintraining.;3;3;6;15;0;
+t17963000000104;chore;BEWEGUNG;Sofa-Ausbruch;⏰;common;Zu lange gesessen? Aufstehen, strecken, einmal durch die Wohnung laufen – zwei Minuten reichen.;4;4;8;12;0;
+t17959700000013;chore;BEWEGUNG;Morgen-Gymnastik (10 Min);🤸‍♀️;common;Schultern kreisen, Arme strecken, Hüfte lockern. Zehn Minuten – und die Gelenke sagen danke.;1;1;2;45;0;1
+t17959272793160;chore;BEWEGUNG;Kraft-Häppchen (10 Min);icons/dumbbell.jpg;rare;Aufstehen vom Stuhl ohne Hände, Liegestütze an der Wand, Wasserflaschen als <uc>Hanteln</uc>. Muskeln sind der beste Kalorienverbrenner.;1;1;2;95;0;1
+t17963000000105;chore;BEWEGUNG;Küchen-Disco;💃;common;Lieblingslied an und tanzen, als würde keiner zusehen. Tut ja auch keiner!;2;2;3;30;0;
+t17963000000106;chore;BEWEGUNG;Yoga oder Pilates;🧘‍♀️;uncommon;Matte ausrollen und eine kurze Einheit – zu Hause mit Video oder im Kurs.;1;1;1;70;0;
+t17963000000107;chore;BEWEGUNG;Sport-Date: Schwimmen, Radeln & Co.;🚴‍♀️;epic;Ab ins Wasser, aufs Rad oder in den Kurs. Eine richtige Einheit, die ins Schwitzen bringt.;1;1;1;250;0;
+t17963000000108;chore;BEWEGUNG;Grüner Daumen im Einsatz;🌱;uncommon;Balkon, Garten oder Zimmerpflanzen – gießen, umtopfen, Unkraut zupfen. Bewegung mit Blumen-Bonus.;1;1;2;60;0;
+t17961417649130;chore;GESUNDHEIT;Fünf Minuten Durchschnaufen;icons/rested.jpg;common;Bequem hinsetzen, Augen zu, fünf Minuten ruhig ein- und ausatmen.;2;2;3;45;0;1
+t17959275312750;chore;GESUNDHEIT;Wehwehchen-Wartung;icons/heal.jpg;uncommon;Salbe auftragen, Tabletten nehmen, Termin ausmachen – kleine Wehwehchen nicht ignorieren.;2;2;3;65;0;1
+t17959280053470;chore;ESSEN;Obst – Bonbons der Natur;icons/banana.png;common;Ein Stück Obst statt Süßkram. Schmeckt und sättigt.;2;1;2;35;0;1
+t17959700000014;chore;ESSEN;Halber Teller grün;icons/veg.jpg;uncommon;Die halbe Portion auf dem Teller ist <uc>Gemüse</uc> oder Salat. Macht satt, ohne schwer im Magen zu liegen.;3;2;3;45;0;1
+t17959280897950;chore;ESSEN;Selbst gekocht schmeckt's am besten;icons/cooking.jpg;rare;Eine richtige, warme Mahlzeit selbst gekocht – du weißt genau, was drin ist.;1;1;2;180;0;1
+t17959588770170;chore;ESSEN;Schlauer Snack;icons/nuts.jpg;common;Wenn der kleine Hunger kommt: eine Handvoll <uc>Nüsse</uc>, Gemüsesticks oder ein Joghurt statt Keksdose.;1;1;2;28;0;
+t17963000000109;chore;ESSEN;Genießer-Tempo;🍽️;common;Langsam essen, Gabel zwischendurch ablegen, jeden Bissen schmecken. Der Bauch merkt so rechtzeitig, wann er satt ist.;2;2;3;35;0;
+t17963000000110;chore;ESSEN;Küche hat Feierabend (ab 19 Uhr);🔒;rare;Nach dem Abendessen bleibt die Küche zu. Höchstens noch ein Tee – der Kühlschrank braucht auch mal Ruhe.;1;1;1;120;0;1
+t17963000000111;chore;ESSEN;Durstlöscher ohne Zucker;💧;uncommon;Heute nur Wasser, Tee oder ungesüßten Kaffee – Saft und Limo machen Pause.;1;1;1;60;0;
+t17959596816980;chore;ESSEN;Teezeit statt Naschzeit;icons/tea.jpg;uncommon;Eine warme Tasse Tee, Decke drüber, gemütlicher Moment – und die Lust auf Süßes ist gleich kleiner.;10;1;3;40;0;1
+t17959282495300;treat;ESSEN;Ein Stück Kuchen – mit Genuss!;icons/cake.jpg;uncommon;Kuchen ist keine Mahlzeit, sondern ein kleines Fest. Ein Stück, hinsetzen, genießen.;1;1;1;85;0;
+t17961377993600;treat;ESSEN;Pizza-Abend;icons/pizza.jpg;uncommon;Ab und zu darf's eine Pizza sein. Lass sie dir schmecken!;1;1;1;85;0;
+t17961403680360;treat;ESSEN;Käffchen-Pause;icons/coffee.jpg;common;Einen Kaffee machen und kurz die Füße hochlegen.;1;1;2;40;0;
+t17959271442480;treat;ESSEN;Kaffee mit Aussicht;icons/coffee.jpg;rare;Zu Fuß ins Lieblingscafé, hinsetzen und dem Treiben zuschauen. Gern mit Skizzenbuch!;1;1;1;130;0;
+t17959529744260;treat;KREATIV;Eine Seite fürs Skizzenbuch;icons/draw.jpg;rare;Eine ganze Seite füllen – Blumen, Tassen, Leute im Café. Formen, Schatten, Details.;2;1;2;150;0;1
+t17959700000016;treat;KREATIV;Kritzel-Kaffeepause (10 Min);icons/book.jpg;common;Kein Druck, keine Perfektion. Zehn Minuten Stift aufs Papier und einfach laufen lassen.;3;1;2;50;0;
+t17959576961750;treat;KREATIV;Gedanken aufs Papier;icons/write.jpg;rare;Tagebuch, Ideen, kleine Geschichten – einfach schreiben, was gerade im Kopf ist.;10;1;1;80;0;
+t17963000000112;treat;KREATIV;Farbe ins Spiel;🎨;rare;Pinsel raus: Aquarell, Acryl oder Gouache. Ein kleines Bild, ein Farbverlauf, ein Experiment – Hauptsache bunt.;1;1;1;150;0;1
+t17963000000113;treat;KREATIV;Schnipsel-Kunst;✂️;uncommon;Alte Zeitschriften, Kataloge, Geschenkpapier – ausschneiden und eine <uc>Collage</uc> kleben.;1;1;1;90;0;
+t17963000000114;treat;KREATIV;Aus Alt mach Kunst;♻️;rare;Gläser, Dosen, Stoffreste, Holz: einem alten Ding ein zweites Leben schenken.;1;1;1;150;0;
+t17963000000115;treat;KREATIV;Tutorial-Abenteuer;💡;rare;Eine neue Technik ausprobieren – Linoldruck, Handlettering, Makramee, Ton … Video an und einfach los.;1;1;1;140;0;
+t17963000000116;treat;KREATIV;Post mit Pinsel;💌;uncommon;Eine Karte selbst gestalten und an jemanden Liebes schicken. Doppelte Freude!;1;1;1;80;0;
+t17963000000117;chore;KREATIV;Atelier-Pflege;icons/broom.jpg;uncommon;Den Kreativplatz aufräumen, Pinsel auswaschen, Material sortieren. Ein ordentlicher Platz lädt zum Loslegen ein.;1;1;1;50;0;
+t17963000000118;treat;KREATIV;Startschuss: neues Mini-Projekt;✨;uncommon;Eine Idee aus dem Sammelbuch auswählen und den ersten Schritt machen – Material raussuchen, Skizze, Plan.;1;1;1;100;0;
+t17963000000119;treat;KREATIV;Mini-Projekt vollendet!;🏆;epic;Fertig ist fertig! Ein Projekt abgeschlossen – Foto machen, aufhängen, verschenken, stolz sein.;1;1;1;300;0;1
+t17963000000120;chore;INSPIRATION;Foto-Safari;📷;rare;Mit dem Handy spazieren gehen und Motive jagen: Farben, Schatten, Muster, Spiegelungen. Bewegung und Inspiration in einem!;1;1;1;120;0;1
+t17963000000121;chore;INSPIRATION;Schatzsuche in der Natur;🍂;common;Blätter, Steine, Federn, Zweige sammeln – vielleicht wird daraus das nächste Projekt.;1;1;1;50;0;
+t17963000000122;treat;INSPIRATION;Ideen-Sammelbuch füttern;📌;common;Ein Foto, ein Ausschnitt, eine Notiz: Was hat dich heute inspiriert? Rein ins Ideenbuch oder auf die Pinnwand.;1;1;2;30;0;
+t17963000000123;chore;INSPIRATION;Farbe des Tages;🌈;common;Unterwegs drei Farben entdecken, die zusammen schön aussehen – merken, fotografieren oder notieren.;1;1;1;25;0;
+t17963000000124;treat;INSPIRATION;Kunst-Ausflug;🖼️;epic;Museum, Galerie, Ausstellung oder Kunsthandwerkermarkt – schauen, staunen, inspirieren lassen. Und dabei ordentlich Schritte sammeln.;1;1;1;250;0;
+t17963000000125;treat;INSPIRATION;Kurs-Tag;👩‍🎨;epic;VHS, Workshop oder Malgruppe: mit anderen zusammen etwas Neues lernen.;1;1;1;250;0;
+t17963000000126;chore;MITEINANDER;Mal wieder durchklingeln;icons/communicate.jpg;common;Eine Freundin, Schwester oder alte Bekannte anrufen – einfach so.;1;1;2;40;0;
+t17963000000127;treat;MITEINANDER;Verabredet!;👭;rare;Mit jemandem treffen: Spaziergang, Kaffee, gemeinsam malen. Zusammen ist alles schöner.;1;1;1;130;0;1
+t17960807643110;treat;MITEINANDER;Lachmuskel-Training (15 Min);icons/voodoo.jpg;common;Comedy, eine lustige Serie oder ein Telefonat mit der witzigsten Freundin – Hauptsache lachen.;1;1;2;20;0;
+t17959571965820;chore;TAGESRHYTHMUS;Früher Vogel (vor 8 Uhr);icons/time.jpg;rare;Kein Snoozen! Vor 8 Uhr aufstehen und den Tag in Ruhe beginnen.;30;1;1;680;0;
+t17962102869080;chore;TAGESRHYTHMUS;Aufgestanden vor 9 Uhr;icons/time.jpg;uncommon;Vor 9 Uhr raus aus den Federn – der Tag gehört dir.;30;1;1;140;0;
+t17959595428040;chore;TAGESRHYTHMUS;Ab in die Federn (vor 23 Uhr);icons/sleep.jpg;rare;Kein „nur noch eine Folge“. Licht aus vor 23 Uhr – guter Schlaf hilft auch beim Abnehmen.;10;1;1;680;0;
+t17960713862820;chore;TAGESRHYTHMUS;Ab in die Federn (vor 24 Uhr);icons/sleep.jpg;uncommon;Licht aus vor Mitternacht.;10;1;1;140;0;
+t17960869331730;bad treat;TAGESRHYTHMUS;Nachteule erwischt;icons/sleep.jpg;rare;Wieder viel zu spät ins Bett? Dann wird's morgen nichts mit dem <r>Frühen Vogel</r>.;10;1;1;40;0;
+t17963000000128;bad treat;ESSEN;Kühlschrank-Raubzug am Abend;🍫;rare;Nach Küchenschluss doch noch genascht? Passiert – morgen klappt's wieder!;1;1;1;60;0;

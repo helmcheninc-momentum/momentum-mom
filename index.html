@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Progression"><meta name="theme-color" content="#07050d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/app.png">
-<title>Progression System</title>
+<title>Momentum</title>
 <script src="version.js"></script>
+<script src="lang.js"></script>   <!-- 6.9.3: language module (lang/en.json, lang/de.json) -->
 <script src="hooks.js"></script>   <!-- 6.7.0: hook + module system (see hooks.js) -->
 <script>/* 6.8.3: light theme - set before the first paint so there is no dark flash */try{if(localStorage.getItem('ps_theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 <script>/* ADMIN = the desktop dev view (dev.html loads this page as index.html?admin). Everything admin-only checks this one flag. */
@@ -22,7 +23,7 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
 <body>
 <header class="top">
   <div class="lvl" id="lvl">1</div>
-  <div class="hd"><h1><span class="ttl">Momentum</span><span class="cal" id="cal"></span></h1><div id="xpbar"></div></div>
+  <div class="hd"><h1><span class="ttl">Momentum</span><span class="cal" id="cal"></span><span class="who" id="who"></span></h1><div id="xpbar"></div></div>
 </header>
 <div id="xpstick"></div>   <!-- 6.5.5: phone - the XP bar moves in here and stays pinned at the top while the header scrolls away -->
 <div class="wrap">
@@ -60,6 +61,7 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
 </div>
 <div id="tip"></div>
 <style id="icongridcss">
+#setdlg{width:min(calc(100vw - 24px),460px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);margin:auto;box-sizing:border-box;overflow-y:auto}
 #icondlg[open]{display:flex}
 #icongrid{display:grid;grid-template-columns:repeat(auto-fill,72px);justify-content:center;column-gap:8px;row-gap:12px;padding:14px 12px;overflow-y:auto;flex:1;min-height:0}
 #icongrid button{width:72px;box-sizing:border-box}
@@ -76,7 +78,7 @@ const ADMIN=/[?&]admin(&|=|$)/.test(location.search);if(ADMIN)document.documentE
   <div id="icongrid"></div>
 </dialog>
 
-<dialog id="setdlg">
+<dialog id="setdlg" tabindex="-1" autofocus>
   <h3>Settings</h3>
   <div id="setbody"></div>
   <div class="btns"><span class="sp"></span><button class="btn" id="setCancel">Cancel</button><button class="btn primary" id="setOk">Save</button></div>
@@ -143,12 +145,13 @@ let DELIM=';';              // German Excel uses ';'. Auto-detected when you ope
 let tasks=[],days={};       // days = { '2026-11-28': { taskId: {count, snap} } }
 /* default icons of the Achieved Goals / Bad Treats boxes: file names in icons/rarity/ (change them in Settings) */
 const ACH_DEF={common:'t-common.png',uncommon:'t-uncommon.png',rare:'t-rare.png',epic:'t-epic.png',legendary:'t-legendary.png'};
-let view='__sum',fh=null,fhD=null,editing=null,catsOpen=false,reachedOpen=true,settings={ach:{target:0,icon:'t.png',icons:{...ACH_DEF}},bad:{target:0,icon:'b.png',icons:{}}};   // catsOpen: category bars on the summary page
+let view='__sum',fh=null,fhD=null,editing=null,catsOpen=false,reachedOpen=true,settings={ach:{target:5,icon:'t.png',icons:{...ACH_DEF}},bad:{target:0,icon:'b.png',icons:{}}};   // catsOpen: category bars on the summary page
 const DEF_SCALE={start:800,step:400,grow:1.37,round:10};
 let scale={...DEF_SCALE};   // level scaling, see "XP scaling" button
 try{const q=JSON.parse(localStorage.getItem('ps_settings'))||{};   // stored flat for the achieved goals (like v2) plus a "bad" object
-  const ld=(o,d,di)=>({target:o&&o.dailyTarget>=0?Math.floor(o.dailyTarget):0,icon:(o&&o.icon)||d,icons:o&&o.icons&&typeof o.icons==='object'?o.icons:{...di}});
-  settings.ach=ld({dailyTarget:q.dailyTarget,icon:q.achIcon,icons:q.achIcons},'t.png',ACH_DEF);settings.bad=ld(q.bad,'b.png',{})}catch(e){}
+  const ld=(o,d,di,df=0)=>({target:o&&o.dailyTarget>=0?Math.floor(o.dailyTarget):df,icon:(o&&o.icon)||d,icons:o&&o.icons&&typeof o.icons==='object'?o.icons:{...di}});
+  settings.ach=ld({dailyTarget:q.dailyTarget,icon:q.achIcon,icons:q.achIcons},'t.png',ACH_DEF,5);   // 6.9.3: fresh start = 5 goals per day (0 = number of tasks of the day)
+  settings.bad=ld(q.bad,'b.png',{})}catch(e){}
 try{const z=JSON.parse(localStorage.getItem('ps_scale2'));if(z&&z.start>=1&&z.grow>=1)scale={...DEF_SCALE,...z}}catch(e){}
 /* cost[i] = XP to go from level i+1 to i+2. cost[0]=start, then cost[i]=cost[i-1]+step*grow^(i-1) */
 function costs(z,n){const a=[];let c=z.start,d=z.step;for(let i=0;i<n;i++){a.push(Math.max(1,Math.round(c/z.round)*z.round));c+=d;d*=z.grow}return a}
@@ -161,7 +164,7 @@ let sel=today(),calOpen=false,calMonth='';   // sel = day shown, format YYYY-MM-
 const pd=s=>new Date(s+'T12:00:00');
 const ds=d=>d.toLocaleDateString('sv');
 const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
-const fmtDate=s=>pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const fmtDate=s=>pd(s).toLocaleDateString(LANG.locale(),{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Description formatting: <c>grey</c> <uc>green</uc> <r>blue</r> <e>purple</e> <l>orange</l> (colors come from the rarity colors in the css). Everything else is shown as plain text. */
 const fmt=s=>esc(s).replace(/&lt;(c|uc|r|e|l)&gt;([\s\S]*?)&lt;\/\1&gt;/g,(m,k,t)=>`<span class="tc-${k}">${t}</span>`);
@@ -241,7 +244,7 @@ const save=()=>{clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null
 const flushSave=()=>{if(saveTimer){clearTimeout(saveTimer);saveTimer=null;saveNow()}};
 addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});   // iPad/iPhone pause the app: save before that
 let stLines=[],stT1=0,stT2=0;
-function status(t){try{window.PS_onStatus&&window.PS_onStatus(t)}catch(e){}const el=$('#status');if(!el)return;
+function status(t){t=T(t);try{window.PS_onStatus&&window.PS_onStatus(t)}catch(e){}const el=$('#status');if(!el)return;
   const d=new Date(),hh=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
   stLines.push(hh+'  '+t);stLines=stLines.slice(-3);
   el.innerHTML=stLines.map(esc).join('<br>');el.classList.add('show');
@@ -301,7 +304,7 @@ $('#setupFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';s
     if(!o||typeof o!=='object'||!Object.keys(o).some(SETUP_KEY))throw 0}catch(x){toast('This is not a Momentum setup file');return}
   const keys=Object.keys(o).filter(SETUP_KEY);let nT=0,nD=0;
   const dl0=DELIM;try{nT=parseCSV(o.ps_csv_v2||'').length}catch(x){}try{nD=new Set(parseCSV(o.ps_days_v1||'').map(r=>r.date)).size}catch(x){}DELIM=dl0;
-  if(!confirm(`Replace EVERYTHING in this app with the setup from\n${f.name}?\n\n${nT} tasks · ${nD} checked-in days · settings, XP scaling, sound\n\nTip: "Export setup" first if you want to keep the current state.`))return;
+  if(!confirm(T(`Replace EVERYTHING in this app with the setup from\n${f.name}?\n\n${nT} tasks · ${nD} checked-in days · settings, XP scaling, sound\n\nTip: "Export setup" first if you want to keep the current state.`)))return;
   noSave=true;clearTimeout(saveTimer);saveTimer=null;await queue;
   for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(SETUP_KEY(k))localStorage.removeItem(k)}
   keys.forEach(k=>localStorage.setItem(k,String(o[k])));
@@ -459,7 +462,7 @@ function row(t,arr){
   const clp=collapsing.has(t.id)&&arr!==true,arv=collapsing.has(t.id)&&arr===true;   // arr: this row is shown in the "reached" place, where it grows in while its old place closes
   const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day';
   return `<div class="task ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
-  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">Complete ${dg===1?'once':dg+' times'} ${when}.${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
+  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
   <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
   <div class="side"><button data-a="star" class="star ${t.star?'on':''}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button><button data-a="undo" title="Undo last check on this day" ${u?'':'disabled'}>↶</button><button data-a="reset" class="rst" title="Reset this task to 0 for the shown day" aria-label="Reset" ${u?'':'disabled'}>&#x232B;&#xFE0E;</button><button data-a="edit" title="Edit">✎</button></div></div></div>`;   /* DESKTOP ONLY: hover pill with "+" (duplicate), see arcane.css */
 }
@@ -687,7 +690,7 @@ function drawLegacy(){
   P.forEach((p,i)=>{if(p.b!==null)stops+=`<stop offset="${((x(i)-pl)/span).toFixed(4)}" style="stop-color:var(${p.b>=1?'--lg-bad':'--lg-bad0'})"/>`});
   const bflush=()=>{if(bseg.length>1)bl+=`<path class="lg-bline" d="${bseg.map((q,j)=>(j?'L':'M')+q.join(',')).join('')}"/>`;bseg=[]};
   P.forEach((p,i)=>{if(p.b===null)bflush();else bseg.push([x(i),y(p.b)])});bflush();
-  const dots=P.map((p,i)=>{const lab=pd(p.k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}),cur=p.k===sel;
+  const dots=P.map((p,i)=>{const lab=pd(p.k).toLocaleDateString(LANG.locale(),{weekday:'short',day:'numeric'}),cur=p.k===sel;
     return `<g class="lg-pt ${cur?'cur':''}" data-d="${p.k}"><title>${esc(fmtDate(p.k))}: ${p.n===null?'no record':p.n+' achieved goal'+(p.n===1?'':'s')+' · '+p.b+' bad treat'+(p.b===1?'':'s')}</title><rect x="${x(i)-20}" y="${pt-20}" width="40" height="${H-pt+20}" fill="transparent"/>`
       +(p.n===null?`<circle class="lg-none" cx="${x(i)}" cy="${y(0)}" r="5"/>`:`<circle class="lg-dot rar-${p.full?p.rar:'common'}" cx="${x(i)}" cy="${y(p.n)}" r="${cur?8:6}"/><text class="lg-val" x="${x(i)}" y="${y(p.n)-14}" text-anchor="middle">${p.n}</text>`)
       +(p.b===null?'':`<circle class="lg-bdot ${p.b>=1?'hit':''}" cx="${x(i)}" cy="${y(p.b)}" r="4"/>`+(p.b>=1?`<text class="lg-bval" x="${x(i)}" y="${y(p.b)+20}" text-anchor="middle">${p.b}</text>`:''))
@@ -798,13 +801,13 @@ document.querySelectorAll('.colpop [data-tag]').forEach(b=>b.onclick=()=>{const 
 $('#bNew').onclick=()=>openEdit(null);
 
 $('#bReset').onclick=()=>{
-  if(!confirm('Reset ALL progress? This deletes every day record and sets starting progress to 0. Tasks stay. Linked CSV files are overwritten.'))return;
+  if(!confirm(T('Reset ALL progress? This deletes every day record and sets starting progress to 0. Tasks stay. Linked CSV files are overwritten.')))return;
   days={};tasks.forEach(t=>t.start_progress=0);
   save();render();toast('All progress reset');
 };
 $('#bResetDay').onclick=()=>{
   if(!days[sel]){toast('No record for this day');return}
-  if(!confirm('Reset all checks on '+fmtDate(sel)+' to zero? The day stays checked in; other days are not touched.'))return;
+  if(!confirm(T('Reset all checks on '+fmtDate(sel)+' to zero? The day stays checked in; other days are not touched.')))return;
   Object.values(days[sel]).forEach(e=>e.count=0);
   save();render();toast('Day reset');
 };
@@ -818,9 +821,9 @@ $('#bOk').onclick=()=>{
 };
 /* Duplicate (all devices since 6.2 / 5.5.0) = close this window and open a NEW task pre-filled with this task's saved settings */
 $('#bDup').onclick=()=>{const s=editing;if(!s)return;$('#dlg').close();openEdit(null,{...s,name:s.name+' (copy)'})};
-$('#bDel').onclick=()=>{if(editing&&confirm('Delete "'+editing.name+'"? Its old day records stay in days.csv.')){tasks=tasks.filter(t=>t!==editing);$('#dlg').close();save();render()}};
+$('#bDel').onclick=()=>{if(editing&&confirm(T('Delete "'+editing.name+'"? Its old day records stay in days.csv.'))){tasks=tasks.filter(t=>t!==editing);$('#dlg').close();save();render()}};
 
-function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.style.opacity=0,1600);setTimeout(()=>d.remove(),2100)}
+function toast(m){m=T(m);const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.style.opacity=0,1600);setTimeout(()=>d.remove(),2100)}
 
 /* ===== XP SCALING DIALOG ===== */
 const readScale=()=>({start:Math.max(1,num($('#f_sstart').value,DEF_SCALE.start)),step:Math.max(0,parseFloat($('#f_sstep').value)||0),grow:Math.min(3,Math.max(1,parseFloat($('#f_sgrow').value)||1)),round:Math.max(1,num($('#f_sround').value,10))});
@@ -847,7 +850,9 @@ $('#setbody').innerHTML=Object.entries(SETKINDS).map(([k,o])=>`<section class="s
   <label class="sndrow">Room <b id="o_snd_room"></b><input id="f_snd_room" type="range" min="0" max="100" step="1"></label>
   <div class="btns" style="justify-content:flex-start"><button type="button" class="btn" id="bSndTest">Play a 4-check task</button></div></section>
   <section class="setsec"><h4>Appearance</h4>
+  <label class="sndrow">My Name:<input id="f_myname" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Name or ID"></label>
   <label class="chkrow"><input type="checkbox" id="f_light">Light theme (white and gray)</label>
+  <label class="sndrow">Language<select id="f_lang">${LANG.list.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label>
   <p class="note">Changes apply right away. Kept on this device.</p></section>`;
 /* sound settings: read from / written to sounds.js right away (kept in this browser) */
 const SNDF=['volume','muffle','room'];
@@ -859,11 +864,20 @@ $('#f_snd_on').onchange=e=>SND('settings',{muted:e.target.value==='0'});
 function applyTheme(light){document.documentElement.classList.toggle('light',light);try{localStorage.setItem('ps_theme',light?'light':'dark')}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f3f3f5':'#07050d'}
 $('#f_light').onchange=e=>applyTheme(e.target.checked);
+$('#f_lang').onchange=e=>LANG.set(e.target.value);
+/* 6.9.4: "My Name:" - a personal name / ID shown at the right edge of the top bar and in the browser tab title ("Momentum <name>"). Kept on this device (ps_name, part of Export setup) */
+function applyName(){let n='';try{n=(localStorage.getItem('ps_name')||'').trim()}catch(e){}
+  const w=document.getElementById('who');if(w){w.textContent=n;w.hidden=!n}
+  const h=document.querySelector('.hd h1');if(h)h.classList.toggle('hasname',!!n);
+  document.title=n?'Momentum '+n:'Momentum'}
+$('#f_myname').oninput=e=>{try{localStorage.setItem('ps_name',e.target.value.trim())}catch(x){}applyName()};
+applyName();
+$('#setdlg').addEventListener('close',()=>HOOK('data:saved'));   // 6.9.4: lets the Firebase backup pick up changed daily targets / sound
 let sndTest=[];
 $('#bSndTest').onclick=()=>{sndTest.forEach(clearTimeout);sndTest=[1,2,3,4].map((c,i)=>setTimeout(()=>SND('check',c,4),i*1000))};
 /* "Choose…" in Settings: only the file name is filled in (the app looks in icons/rarity/ first, then icons/) */
 document.querySelectorAll('#setbody [data-pick]').forEach(b=>b.onclick=()=>{pickField=$('#'+b.dataset.pick);$('#bIcon').onclick()});
-$('#bSettings').onclick=()=>{Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#setdlg').showModal()};
+$('#bSettings').onclick=()=>{Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select'))a.blur()}};
 $('#setCancel').onclick=()=>$('#setdlg').close();
 $('#setOk').onclick=()=>{Object.entries(SETKINDS).forEach(([k,o])=>{const c=settings[k];c.target=Math.max(0,Math.floor(+$('#f_'+k+'_target').value)||0);c.icon=$('#f_'+k+'_icon').value.trim()||o.def;c.icons={};ACH_STATES.forEach(x=>{const v=$('#f_'+k+'_i_'+x).value.trim();if(v)c.icons[x]=v})});
   try{localStorage.setItem('ps_settings',JSON.stringify({dailyTarget:settings.ach.target,achIcon:settings.ach.icon,achIcons:settings.ach.icons,bad:{dailyTarget:settings.bad.target,icon:settings.bad.icon,icons:settings.bad.icons}}))}catch(e){}$('#setdlg').close();render();toast('Settings saved')};
@@ -885,8 +899,8 @@ function renderCal(){
   let h=`<button class="navbtn" data-c="prev" title="Previous day" aria-label="Previous day">&#9666;&#xFE0E;</button><button class="datepill" data-c="toggle" title="Pick a date">${fmtDate(sel)}</button><button class="navbtn" data-c="next" title="Next day" aria-label="Next day">&#9656;&#xFE0E;</button>`;
   if(calOpen){
     const m=pd(calMonth),y=m.getFullYear(),mo=m.getMonth(),lead=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
-    h+=`<div class="cal-pop"><div class="cal-hd"><button class="btn" data-c="mprev">‹</button><span>${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span><button class="btn" data-c="mnext">›</button></div><div class="cal-grid">`
-      +['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat(lead);
+    h+=`<div class="cal-pop"><div class="cal-hd"><button class="btn" data-c="mprev">‹</button><span>${m.toLocaleDateString(LANG.locale(),{month:'long',year:'numeric'})}</span><button class="btn" data-c="mnext">›</button></div><div class="cal-grid">`
+      +['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${T(x)}</span>`).join('')+'<i></i>'.repeat(lead);
     for(let d=1;d<=dim;d++){const k=ds(new Date(y,mo,d,12));
       const lv=dayLevel(k);
       h+=`<button data-d="${k}" class="${lv?'rarity-'+lv.rar+(lv.full?' done ':' '):''}${k===today()?'today ':''}${k===sel?'sel':''}">${d}</button>`}
@@ -953,7 +967,7 @@ if(ADMIN)window.PS={version:APP_VERSION,
 /* 6.3.1: a device / browser with no Momentum data yet (no ps_* / progression.* keys) loads default-setup.json
    (tasks, days, settings, XP scaling, sound) once and restarts with it. Devices that already have data are never touched.
    On the NAS the tasks / days are then replaced by the newest export from latest.php as usual. */
-const HAS_DATA=()=>Object.keys(localStorage).some(k=>SETUP_KEY(k)&&k!=='ps_theme');   /* 6.8.3: the theme choice alone does not count as data */
+const HAS_DATA=()=>Object.keys(localStorage).some(k=>SETUP_KEY(k)&&k!=='ps_theme'&&k!=='ps_lang'&&k!=='ps_name');   /* 6.8.3: the theme choice alone does not count as data */
 if(!HAS_DATA())fetch('default-setup.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   const o=j&&j.storage;if(!o||typeof o!=='object'||HAS_DATA())return;
   const keys=Object.keys(o).filter(SETUP_KEY);if(!keys.length)return;

@@ -80,7 +80,7 @@ Momentum.module({
     const docUrl = (uid, id) => 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/users/' + uid + '/backups/' + id;
     async function put(a, id, f) {
       const body = JSON.stringify({ fields: {
-        tasks: { stringValue: f.tasks }, days: { stringValue: f.days },
+        tasks: { stringValue: f.tasks }, days: { stringValue: f.days }, settings: { stringValue: f.settings || '' },
         savedAt: { timestampValue: new Date().toISOString() },
         version: { stringValue: String(app.core.version || '') }, device: { stringValue: device() } } });
       if (body.length > MAX_BODY) throw new Error('data too large for one Firestore document (' + Math.round(body.length / 1024) + ' KB)');
@@ -89,12 +89,28 @@ Momentum.module({
       if (!r.ok) { let m = r.status; try { m += ' ' + (await r.json()).error.message; } catch (e) {} throw new Error('write ' + id + ' ' + m); }
     }
 
+    /* 6.9.4: only the daily goal targets and the sound settings travel with the backup (language, theme, icons and the name stay on the device) */
+    function settingsJson() {
+      let q = {}; try { q = JSON.parse(ls('ps_settings')) || {}; } catch (e) {}
+      const o = {}; if (q.dailyTarget >= 0) o.dailyTarget = q.dailyTarget; if (q.bad && q.bad.dailyTarget >= 0) o.badTarget = q.bad.dailyTarget;
+      const snd = ls('progression.sound.settings'); if (snd) o.sound = snd;
+      return Object.keys(o).length ? JSON.stringify(o) : '';
+    }
+    function applySettings(js) {
+      if (!js) return; let o; try { o = JSON.parse(js); } catch (e) { return; }
+      let q = {}; try { q = JSON.parse(ls('ps_settings')) || {}; } catch (e) {}
+      if (o.dailyTarget >= 0) q.dailyTarget = o.dailyTarget;
+      if (o.badTarget >= 0) { q.bad = q.bad || {}; q.bad.dailyTarget = o.badTarget; }
+      ls('ps_settings', JSON.stringify(q));
+      if (o.sound) ls('progression.sound.settings', o.sound);
+    }
+
     async function upload(force) {
       if (stopped || !cfg || ls(PAUSE_KEY) === '1') return;   // paused = signed out of Google on purpose
       if (busy) { pending = true; return; }
-      const f = { tasks: ls('ps_csv_v2') || '', days: ls('ps_days_v1') || '' };
+      const f = { tasks: ls('ps_csv_v2') || '', days: ls('ps_days_v1') || '', settings: settingsJson() };
       if (!f.tasks) return;
-      const h = hash(f.tasks + '\u0001' + f.days), day = dayKey(), needDaily = ls(DAILY_KEY) !== day;
+      const h = hash(f.tasks + '\u0001' + f.days + '\u0001' + f.settings), day = dayKey(), needDaily = ls(DAILY_KEY) !== day;
       if (!force && h === lastHash && !needDaily) return;
       busy = true; pending = false;
       try {
@@ -162,9 +178,10 @@ Momentum.module({
       const on = !!(cfg && cfg.googleClientId); sec.hidden = !on; if (!on) return;
       const a = storedAuth(), g = !!(a && a.google), paused = ls(PAUSE_KEY) === '1';
       const blocked = /\b(403|PERMISSION)/i.test(st.lastError || '');
-      $id('fbmsg').textContent = extraMsg || (g ? 'Signed in as ' + (a.email || 'your Google account') + '. Backups go to your account and are the same on every device you sign in on.'
+      const tt = window.T || (x => x);   // 6.9.3: language module
+      $id('fbmsg').textContent = extraMsg || tt(g ? 'Signed in as ' + (a.email || 'your Google account') + '. Backups go to your account and are the same on every device you sign in on.'
         : paused ? 'Signed out. Sign in with Google to back up again.' : 'Backing up anonymously. Sign in with Google to use the same backup on every device.')
-        + (blocked ? ' Backup is blocked: this account is not on the allowed list yet. Send the ID below to the admin.' : '');
+        + (blocked ? ' ' + tt('Backup is blocked: this account is not on the allowed list yet. Send the ID below to the admin.') : '');
       $id('fbout').hidden = !g;
       $id('fbuid').textContent = a && a.uid ? 'ID: ' + a.uid : '';
     }
@@ -190,13 +207,13 @@ Momentum.module({
       const a = await token(), r = await fetch(docUrl(a.uid, 'latest'), { headers: { Authorization: 'Bearer ' + a.idToken } });
       if (!r.ok) throw new Error('read ' + r.status);
       const d = (await r.json()).fields || {};
-      return { tasks: d.tasks && d.tasks.stringValue || '', days: d.days && d.days.stringValue || '', savedAt: d.savedAt && d.savedAt.timestampValue, version: d.version && d.version.stringValue, device: d.device && d.device.stringValue };
+      return { settings: d.settings && d.settings.stringValue || '', tasks: d.tasks && d.tasks.stringValue || '', days: d.days && d.days.stringValue || '', savedAt: d.savedAt && d.savedAt.timestampValue, version: d.version && d.version.stringValue, device: d.device && d.device.stringValue };
     }
     async function restoreLatest() {
       const b = await fetchLatest();
       if (!b.tasks) throw new Error('the backup is empty');
       if (!confirm('Replace the data on this device with the backup from ' + new Date(b.savedAt).toLocaleString() + ' (' + (b.device || '?') + ')?')) return false;
-      ls('ps_csv_v2', b.tasks); ls('ps_days_v1', b.days); location.reload(); return true;
+      ls('ps_csv_v2', b.tasks); ls('ps_days_v1', b.days); applySettings(b.settings); location.reload(); return true;
     }
     window.Momentum.firebase = {
       state: () => Object.assign({ uid: auth && auth.uid || null, pending, online: navigator.onLine, paused: ls(PAUSE_KEY) === '1' }, st),

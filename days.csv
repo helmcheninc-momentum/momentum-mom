@@ -1,1 +1,66 @@
 ﻿date;task_id;name;type;category;max_per_day;xp;count
+2026-12-03;t17958963032420;Wasser marsch!;chore;GRUNDBEDARF;3;48;0
+2026-12-03;t17959232643810;Duschen – Frische-Upgrade;chore;GRUNDBEDARF;1;65;0
+2026-12-03;t17959514605230;Zähneputzen mit Balance-Bonus;chore;GRUNDBEDARF;2;55;0
+2026-12-03;t17959700000010;Bett machen – Hotel-Feeling;chore;ALLTAG;1;40;0
+2026-12-03;t17959082422080;Klein-Klein-Aufräumen;chore;ALLTAG;1;70;0
+2026-12-03;t17959084275810;Staubsauger-Workout;chore;ALLTAG;1;30;0
+2026-12-03;t17959700000011;Abwasch, bevor er Wurzeln schlägt;chore;ALLTAG;1;40;0
+2026-12-03;t17959700000012;Wäsche-Mission;chore;ALLTAG;1;30;0
+2026-12-03;t17962115533260;Müll raus – Extraschritte inklusive;chore;ALLTAG;1;70;0
+2026-12-03;t17961303174080;Papierkram bändigen;chore;ALLTAG;1;120;0
+2026-12-03;t17960439792410;Einkaufen – am liebsten zu Fuß;chore;ALLTAG;1;280;0
+2026-12-03;t17962122923770;Kassensturz;chore;ALLTAG;1;85;0
+2026-12-03;t17959577682960;Leseratten-Pause (10 Seiten);chore;ALLTAG;1;75;0
+2026-12-03;t17959024454900;Frischluft-Runde (15 Min);chore;BEWEGUNG;2;40;0
+2026-12-03;t17959274219470;Die große Runde (45 Min);chore;BEWEGUNG;1;250;0
+2026-12-03;t17963000000101;Verdauungsspaziergang (10 Min);chore;BEWEGUNG;2;35;0
+2026-12-03;t17963000000102;Schrittzähler-Heldin (7.000 Schritte);chore;BEWEGUNG;1;150;0
+2026-12-03;t17963000000103;Treppe statt Fahrstuhl;chore;BEWEGUNG;3;15;0
+2026-12-03;t17963000000104;Sofa-Ausbruch;chore;BEWEGUNG;4;12;0
+2026-12-03;t17959700000013;Morgen-Gymnastik (10 Min);chore;BEWEGUNG;1;45;0
+2026-12-03;t17959272793160;Kraft-Häppchen (10 Min);chore;BEWEGUNG;1;95;0
+2026-12-03;t17963000000105;Küchen-Disco;chore;BEWEGUNG;2;30;0
+2026-12-03;t17963000000106;Yoga oder Pilates;chore;BEWEGUNG;1;70;0
+2026-12-03;t17963000000107;Sport-Date: Schwimmen, Radeln & Co.;chore;BEWEGUNG;1;250;0
+2026-12-03;t17963000000108;Grüner Daumen im Einsatz;chore;BEWEGUNG;1;60;0
+2026-12-03;t17961417649130;Fünf Minuten Durchschnaufen;chore;GESUNDHEIT;2;45;0
+2026-12-03;t17959275312750;Wehwehchen-Wartung;chore;GESUNDHEIT;2;65;0
+2026-12-03;t17959280053470;Obst – Bonbons der Natur;chore;ESSEN;1;35;0
+2026-12-03;t17959700000014;Halber Teller grün;chore;ESSEN;2;45;0
+2026-12-03;t17959280897950;Selbst gekocht schmeckt's am besten;chore;ESSEN;1;180;0
+2026-12-03;t17959588770170;Schlauer Snack;chore;ESSEN;1;28;0
+2026-12-03;t17963000000109;Genießer-Tempo;chore;ESSEN;2;35;0
+2026-12-03;t17963000000110;Küche hat Feierabend (ab 19 Uhr);chore;ESSEN;1;120;0
+2026-12-03;t17963000000111;Durstlöscher ohne Zucker;chore;ESSEN;1;60;0
+2026-12-03;t17959596816980;Teezeit statt Naschzeit;chore;ESSEN;1;40;0
+2026-12-03;t17959282495300;Ein Stück Kuchen – mit Genuss!;treat;ESSEN;1;85;0
+2026-12-03;t17961377993600;Pizza-Abend;treat;ESSEN;1;85;0
+2026-12-03;t17961403680360;Käffchen-Pause;treat;ESSEN;1;40;0
+2026-12-03;t17959271442480;Kaffee mit Aussicht;treat;ESSEN;1;130;0
+2026-12-03;t17959529744260;Eine Seite fürs Skizzenbuch;treat;KREATIV;1;150;0
+2026-12-03;t17959700000016;Kritzel-Kaffeepause (10 Min);treat;KREATIV;1;50;0
+2026-12-03;t17959576961750;Gedanken aufs Papier;treat;KREATIV;1;80;0
+2026-12-03;t17963000000112;Farbe ins Spiel;treat;KREATIV;1;150;0
+2026-12-03;t17963000000113;Schnipsel-Kunst;treat;KREATIV;1;90;0
+2026-12-03;t17963000000114;Aus Alt mach Kunst;treat;KREATIV;1;150;0
+2026-12-03;t17963000000115;Tutorial-Abenteuer;treat;KREATIV;1;140;0
+2026-12-03;t17963000000116;Post mit Pinsel;treat;KREATIV;1;80;0
+2026-12-03;t17963000000117;Atelier-Pflege;chore;KREATIV;1;50;0
+2026-12-03;t17963000000118;Startschuss: neues Mini-Projekt;treat;KREATIV;1;100;0
+2026-12-03;t17963000000119;Mini-Projekt vollendet!;treat;KREATIV;1;300;0
+2026-12-03;t17963000000120;Foto-Safari;chore;INSPIRATION;1;120;0
+2026-12-03;t17963000000121;Schatzsuche in der Natur;chore;INSPIRATION;1;50;0
+2026-12-03;t17963000000122;Ideen-Sammelbuch füttern;treat;INSPIRATION;1;30;0
+2026-12-03;t17963000000123;Farbe des Tages;chore;INSPIRATION;1;25;0
+2026-12-03;t17963000000124;Kunst-Ausflug;treat;INSPIRATION;1;250;0
+2026-12-03;t17963000000125;Kurs-Tag;treat;INSPIRATION;1;250;0
+2026-12-03;t17963000000126;Mal wieder durchklingeln;chore;MITEINANDER;1;40;0
+2026-12-03;t17963000000127;Verabredet!;treat;MITEINANDER;1;130;0
+2026-12-03;t17960807643110;Lachmuskel-Training (15 Min);treat;MITEINANDER;1;20;0
+2026-12-03;t17959571965820;Früher Vogel (vor 8 Uhr);chore;TAGESRHYTHMUS;1;680;0
+2026-12-03;t17962102869080;Aufgestanden vor 9 Uhr;chore;TAGESRHYTHMUS;1;140;0
+2026-12-03;t17959595428040;Ab in die Federn (vor 23 Uhr);chore;TAGESRHYTHMUS;1;680;0
+2026-12-03;t17960713862820;Ab in die Federn (vor 24 Uhr);chore;TAGESRHYTHMUS;1;140;0
+2026-12-03;t17960869331730;Nachteule erwischt;bad;TAGESRHYTHMUS;1;40;0
+2026-12-03;t17963000000128;Kühlschrank-Raubzug am Abend;bad;ESSEN;1;60;0

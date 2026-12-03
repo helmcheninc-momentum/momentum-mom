@@ -1,4 +1,4 @@
-/* Offline file list for sw.js - built by make-mobile-zip.bat (6.9.0). Do not edit by hand. */
+/* Offline file list for sw.js - built by make-mobile-zip.bat (6.9.3). Do not edit by hand. */
 self.FILES=[
 "./",
 "arcane.css",
@@ -67,6 +67,9 @@ self.FILES=[
 "icons/water.png",
 "icons/write.jpg",
 "icons/write2.jpg",
+"lang.js",
+"lang/de.json",
+"lang/en.json",
 "index.html",
 "manifest.webmanifest",
 "modules/firebase-backup.js",
