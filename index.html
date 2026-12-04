@@ -126,6 +126,8 @@ if(/[?&]ipad\b/.test(location.search)){const Q='(min-width:861px) and (hover:non
     <label>Daily goal<input id="f_max_per_day" type="number" min="1"><small>Full-XP checks per day</small></label>
     <label>XP per check<input id="f_xp" type="number" min="0"><small>Bonus checks give 10% of this</small></label>
   </div>
+  <label class="yday" id="timedRow"><input type="checkbox" id="f_timed"><span><b>Time-sensitive</b> <small>- only checkable between these times (device clock)</small></span></label>
+  <div class="g3" id="timeFields" style="grid-template-columns:1fr 1fr" hidden><label>Earliest time<input id="f_time_from" type="time"></label><label>Latest time<input id="f_time_to" type="time"></label></div>
   <label class="yday" id="ydayRow"><input type="checkbox" id="f_yday"><span><b>Count from yesterday</b> <small id="ydayHint"></small></span></label>
   <details class="more" id="moreSet"><summary>More settings</summary>
     <div class="g3">
@@ -143,9 +145,9 @@ if(/[?&]ipad\b/.test(location.search)){const Q='(min-width:861px) and (hover:non
 <script>
 /* ===== DATA ===== */
 /* tasks.csv = task setup.  days.csv = one row per task per checked-in day. */
-const COLS=['id','type','category','name','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','star'];   // star: 1 = starred (shown on top of "Available today")
+const COLS=['id','type','category','name','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','star','timed','time_from','time_to'];   // star: 1 = starred (shown on top of "Available today")
 const DCOLS=['date','task_id','name','type','category','max_per_day','xp','count'];
-const FIELDS=['name','type','category','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress'];
+const FIELDS=['name','type','category','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','time_from','time_to'];
 const BONUS_XP=0.1;          // checks beyond the daily goal (or beyond the total goal) give this share of the XP
 const AUTO_MAX_FACTOR=2;     // daily max = daily goal x this, when a task's daily max is 0/empty
 const RARITIES=['common','uncommon','rare','epic','legendary'];   // frame images: icons/rarity/<name>.png
@@ -190,13 +192,19 @@ const openCats=new Set();   // categories opened in "Available today" (all start
 
 /* ===== CSV ===== */
 function parseLog(s){const o={};String(s||'').split('|').forEach(p=>{const[m,n]=p.split(':'),c=parseInt(n),k=(m||'').trim();if(/^\d{4}-\d\d-\d\d$/.test(k)&&c>0)o[k]=c});return o}
+/* 6.9.16: time-sensitive tasks - only checkable between time_from and time_to (device clock), only on the real "today" */
+const hmFix=v=>{const m=/^\s*(\d{1,2}):(\d\d)/.exec(String(v??''));return m&&+m[1]<24&&+m[2]<60?String(m[1]).padStart(2,'0')+':'+m[2]:''};
+const hm=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
+const twOn=t=>!!t.timed&&hm(t.time_from)!==null&&hm(t.time_to)!==null;
+function tw(t){if(!twOn(t)||sel!==today())return null;const a=hm(t.time_from),b=hm(t.time_to),d=new Date(),n=d.getHours()*60+d.getMinutes();   // 'in' = checkable now, 'early' = opens later today, 'past' = window over (missed)
+  if(a<=b?(n>=a&&n<=b):(n>=a||n<=b))return'in';return n<a?'early':'past'}
 function norm(o,i=0){
   /* o.log / o.progress / o.today_count only exist in the old single-file format and are converted once */
   const log=(o.log&&typeof o.log==='object')?o.log:parseLog(o.log);
   if(!Object.keys(log).length&&o.last_date&&num(o.today_count,0)>0)log[o.last_date]=num(o.today_count,0);
   const sum=Object.values(log).reduce((a,b)=>a+b,0);
   const has=o.start_progress!==undefined&&o.start_progress!=='';
-  const t={id:o.id||'t'+Date.now()+i,type:/bad/i.test(o.type||'')?'bad':/treat/i.test(o.type||'')?'treat':'chore',category:(o.category||'General').trim(),name:o.name||'Unnamed',icon:o.icon||'⭐',rarity:(RARITIES.find(r=>r===String(o.rarity||'').trim().toLowerCase())||'common'),description:o.description||'',goal:Math.max(1,num(o.goal,1)),max_per_day:Math.max(1,num(o.max_per_day,1)),daily_max:Math.max(0,num(o.daily_max,0)),xp:Math.max(0,num(o.xp,10)),start_progress:has?Math.max(0,num(o.start_progress,0)):Math.max(0,num(o.progress,0)-sum),star:/^(1|true|yes|x|★)$/i.test(String(o.star??'').trim())?1:''};
+  const t={id:o.id||'t'+Date.now()+i,type:/bad/i.test(o.type||'')?'bad':/treat/i.test(o.type||'')?'treat':'chore',category:(o.category||'General').trim(),name:o.name||'Unnamed',icon:o.icon||'⭐',rarity:(RARITIES.find(r=>r===String(o.rarity||'').trim().toLowerCase())||'common'),description:o.description||'',goal:Math.max(1,num(o.goal,1)),max_per_day:Math.max(1,num(o.max_per_day,1)),daily_max:Math.max(0,num(o.daily_max,0)),xp:Math.max(0,num(o.xp,10)),start_progress:has?Math.max(0,num(o.start_progress,0)):Math.max(0,num(o.progress,0)-sum),star:/^(1|true|yes|x|★)$/i.test(String(o.star??'').trim())?1:'',timed:/^(1|true|yes|x)$/i.test(String(o.timed??'').trim())?1:'',time_from:hmFix(o.time_from),time_to:hmFix(o.time_to)};
   if(sum)t._log=log;
   return t;
 }
@@ -429,6 +437,7 @@ function replay(t,row,btn){
 }
 function claim(t){
   const e=entry(t);if(!e||e.count>=dmax(t)||isFuture())return;
+  {const w=tw(t);if(w&&w!=='in'){toast(t.name+': only '+t.time_from+' - '+t.time_to);return}}
   const bonus=nextBonus(t);
   e.count++;checkSound(t,e.count);save();
   if(!bonus&&e.count>=t.max_per_day&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const id=t.id;completing.add(id);setTimeout(()=>{completing.delete(id);collapsing.add(id);render();setTimeout(()=>{collapsing.delete(id);render()},COLLAPSE_MS+60)},COMPLETE_MS)}
@@ -468,16 +477,17 @@ function achBox(n,total,k='ach'){
   /* colors: below target = standard box with grey icon frame; target reached = uncommon fill, +1 rare, +2 epic, +3 or more legendary */
   const rar=achRar(n,tg),slim=false,fr=k==='bad'&&full?'bad':rar;   // Bad Treats box: only headline + bar until its goal is reached
   return `<div class="task ach ${k}box rarity-${rar} ${full?'done':''} ${k==='bad'?'badtask':''} ${slim?'slim':''} ${n>0?'some':''}">${slim?'<div class="ico ghost"></div>':`<div class="ico">${ic}<img class="rar" src="icons/rarity/${fr}.png" alt="" onerror="this.remove()"></div>`}
-  <div class="tmid"><span class="nm">${SETKINDS[k].name}</span>${slim?'':`<span class="sub">${k==='bad'?`${tg} allowed ${when}.`:`Complete ${tg===1?'1 goal':tg+' goals'} ${when}.`}${n>tg?` <span class="bn">+${n-tg} ${k==='bad'?'more':'bonus'}</span>`:''}</span>`}${k==='bad'?rbar(n,tg,'rowbar'):bar(Math.min(n,tg),tg,'rowbar',n>tg?' ['+n+']':'')}</div></div>`;
+  <div class="tmid"><span class="nm">${SETKINDS[k].name}</span>${slim?'':`<span class="sub">${k==='bad'?`${tg} allowed ${when}.`:`Complete ${tg===1?'1 goal':tg+' goals'} ${when}.`}${n>tg?` <span class="bn">+${n-tg} ${k==='bad'?'slip'+(n-tg===1?'':'s'):'bonus'}</span>`:''}</span>`}${bar(Math.min(n,tg),tg,'rowbar',n>tg?' ['+n+']':'')}</div></div>`;
 }
 function row(t,arr){
   const clp=collapsing.has(t.id)&&arr!==true,arv=collapsing.has(t.id)&&arr===true;   // arr: this row is shown in the "reached" place, where it grows in while its old place closes
-  const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day';
-  return `<div class="task ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
-  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${t.type==='bad'?rbar(u,dg,'rowbar'):bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
-  <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
+  const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day',w=tw(t),lock=!!w&&w!=='in'&&!cap;
+  return `<div class="task ${lock?'twlock':''} ${w?'tw-'+w:''} ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
+  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}${twOn(t)?` <span class="tmw">${t.time_from}–${t.time_to}</span>`:''}</span>${t.type==='bad'?rbar(u,dg,'rowbar'):bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
+  <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future||lock?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':lock?(w==='early'?'Opens '+t.time_from:'Closed'):cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
   <div class="side"><button data-a="star" class="star ${t.star?'on':''}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button><button data-a="undo" title="Undo last check on this day" ${u?'':'disabled'}>↶</button><button data-a="reset" class="rst" title="Reset this task to 0 for the shown day" aria-label="Reset" ${u?'':'disabled'}>&#x232B;&#xFE0E;</button><button data-a="edit" title="Edit">✎</button></div></div></div>`;   /* DESKTOP ONLY: hover pill with "+" (duplicate), see arcane.css */
 }
+let _twSig='';setInterval(()=>{if(tasks.some(twOn)&&tasks.filter(twOn).map(tw).join()!==_twSig)render()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tasks.some(twOn)&&tasks.filter(twOn).map(tw).join()!==_twSig)render()});
 const checkinBox=()=>`<div class="checkin"><p>${isFuture()?'This day has not started yet.':'No record for '+esc(fmtDate(sel))+' yet.'}</p>${isFuture()?'':'<button class="btn primary" data-a="checkin">Check in</button>'}</div>`;
 const catsOf=ty=>[...new Set(tasks.filter(t=>t.type===ty).map(t=>t.category))];
 const catStat=(ty,c)=>{const l=tasks.filter(t=>key(t)===ty+'|'+c),b=days[sel]?l.filter(entry):l;return[b.filter(dayDone).length,b.length]};   // tasks that reached today's daily goal
@@ -544,7 +554,7 @@ function render(){
   const colEl=document.querySelector('.col'),sy=window.scrollY,cy=colEl.scrollTop;let h='';
   const onDay=tasks.filter(t=>entry(t)).sort(byRarList),badDone=onDay.filter(t=>t.type==='bad'&&nextBonus(t)&&!completing.has(t.id));   // completed bad treats are shown inside the Progress Overview box   // only tasks that were part of the selected day's check-in
   /* "Available today": one collapsible bar per category, with done/total of that category */
-  const folds=(title,l)=>TYPES.map(([ty,label])=>{const cs=catsOf(ty).filter(c=>onDay.some(t=>key(t)===ty+'|'+c));if(!cs.length)return'';
+  const folds=(title,l)=>TYPES.map(([ty,label])=>{const cs=catsOf(ty).filter(c=>onDay.some(t=>key(t)===ty+'|'+c&&!tw(t)));if(!cs.length)return'';
     const fav=l.filter(t=>t.type===ty&&t.star);
     return `<div class="hrow"><h3>${title} — ${label}</h3><button class="btn sortbtn" data-a="sort" title="${sortDesc?'Highest rarity first':'Lowest rarity first'} – click to reverse">Sorting ${sortDesc?'↓':'↑'}</button></div>${fav.length?`<div class="list starred">${fav.map(row).join('')}</div>`:''}<div class="list">`+cs.map(c=>{const k=ty+'|'+c,[d,n]=catStat(ty,c),op=openCats.has(k),items=l.filter(t=>key(t)===k&&!t.star),favIn=l.some(t=>key(t)===k&&t.star);
       return `<div class="catfold ${d>=n?'alldone':''} ${op?'open':''}"><button class="cathead" data-a="cat" data-k="${esc(k)}" aria-expanded="${op}"><span class="cn">${esc(c)}</span><span class="cc">${d}/${n}</span><span class="car">${op?'Hide ▾':'Show ▸'}</span></button>${op?(items.length?`<div class="list">${items.map(row).join('')}</div>`:`<div class="empty">${favIn?'The other open tasks of this category are starred above.':'All goals in this category are reached.'}</div>`):''}</div>`}).join('')+'</div>'}).join('');
@@ -563,10 +573,14 @@ function render(){
     const avail=sel===today()?'Available today':'Available on '+fmtDate(sel);
     if(!days[sel])h+=`<h3>${avail}</h3>`+checkinBox();
     else{
-      const open=onDay.filter(t=>!nextBonus(t)||completing.has(t.id)||collapsing.has(t.id)),reached=onDay.filter(t=>nextBonus(t)&&!completing.has(t.id)&&t.type!=='bad');
-      if(!open.length)h+=`<h3>${avail}</h3><div class="empty">${sel===today()?'Every task has reached its goal for today. Well done.':'Nothing left to check on this day.'}</div>`;
-      else h+=folds(avail,open);
+      const open0=onDay.filter(t=>!nextBonus(t)||completing.has(t.id)||collapsing.has(t.id)),open=open0.filter(t=>!tw(t)),reached=onDay.filter(t=>nextBonus(t)&&!completing.has(t.id)&&t.type!=='bad');
+      const tin=open0.filter(t=>tw(t)==='in'),tmiss=onDay.filter(t=>tw(t)==='past'&&!nextBonus(t)),tlater=onDay.filter(t=>tw(t)==='early'&&!nextBonus(t));   // 6.9.16 time-sensitive groups
+      if(tin.length)h+=`<h3 class="twh">Time-sensitive now</h3><div class="list twlist">${tin.map(row).join('')}</div>`;
+      if(!open.length&&!tin.length&&!tmiss.length&&!tlater.length)h+=`<h3>${avail}</h3><div class="empty">${sel===today()?'Every task has reached its goal for today. Well done.':'Nothing left to check on this day.'}</div>`;
+      else if(open.length)h+=folds(avail,open);
       if(reached.length)h+=`<div class="goalgap"></div><section class="panel"><h2>Goals Reached</h2><div class="pbody"><div class="foldrow"><button class="btn" data-a="foldr" aria-expanded="${reachedOpen}">${reachedOpen?'Hide':'Show'} ${reached.length} task${reached.length===1?'':'s'} ${reachedOpen?'▾':'▸'}</button></div>${reachedOpen?grp('',reached,true):''}</div></section>`;
+      if(tlater.length)h+=`<h3 class="twh">Opens later today</h3><div class="list twlist">${tlater.map(row).join('')}</div>`;
+      if(tmiss.length)h+=`<h3 class="twh missed">Missed today</h3><div class="list twlist">${tmiss.map(row).join('')}</div>`;
     }}
   }else{
     const ty=view.split('|')[0],c=view.slice(view.indexOf('|')+1),label=TYPES.find(x=>x[0]===ty)[1];
@@ -578,7 +592,7 @@ function render(){
     h=`<h3>${esc(c)} — ${label}</h3>`+(days[sel]?`<div class="list">${l.length?l.map(row).join(''):'<div class="empty">No tasks of this category on this day.</div>'}</div>`:checkinBox());
   }}
   if(view!==_lastView){HOOK('view:change',{view,prev:_lastView});_lastView=view}
-  $('#main').innerHTML=h;alignAchBars();armAnim();drawLegacy();fitInv();window.scrollTo(0,sy);colEl.scrollTop=cy;renderCal();HOOK('render',{view});
+  _twSig=tasks.filter(twOn).map(tw).join();$('#main').innerHTML=h;alignAchBars();armAnim();drawLegacy();fitInv();window.scrollTo(0,sy);colEl.scrollTop=cy;renderCal();HOOK('render',{view});
 }
 document.addEventListener('click',e=>{
   const sm=e.target.closest('[data-sum]');if(sm){sumOpen=!sumOpen;render();return}
@@ -642,12 +656,18 @@ function codexView(){
         ${op?`<div class="cedgrid">
             <div class="cf cfull"><label>Rarity</label><div class="crseg">${RARITIES.map(r=>`<button class="${r===t.rarity?'on':''}" data-a="crset" data-id="${esc(t.id)}" data-r="${r}" style="--rc:var(--rar-${r})">${{common:'Com',uncommon:'Unc',rare:'Rare',epic:'Epic',legendary:'Leg'}[r]}</button>`).join('')}</div></div>
             ${step('max_per_day',1,t.max_per_day,1,'Daily goal')}${step('xp',10,t.xp,0,'XP / check')}
-          </div>`:`<div class="cchips"><span class="chip rar" style="--rc:var(--rar-${t.rarity})">${RLABEL[t.rarity]}</span><span class="chip"><b>${t.max_per_day}×</b> per day</span><span class="chip"><b>${t.xp}</b> XP / check</span></div>`}
+            <div class="cf cfull ctw"><label class="chkrow"><input type="checkbox" data-tw="timed" data-id="${esc(t.id)}" ${t.timed?'checked':''}>Time-sensitive</label><div class="ctwt"><label>Earliest<input type="time" data-tw="time_from" data-id="${esc(t.id)}" value="${esc(t.time_from||'')}" ${t.timed?'':'disabled'}></label><label>Latest<input type="time" data-tw="time_to" data-id="${esc(t.id)}" value="${esc(t.time_to||'')}" ${t.timed?'':'disabled'}></label></div></div>
+          </div>`:`<div class="cchips"><span class="chip rar" style="--rc:var(--rar-${t.rarity})">${RLABEL[t.rarity]}</span><span class="chip"><b>${t.max_per_day}×</b> per day</span><span class="chip"><b>${t.xp}</b> XP / check</span>${twOn(t)?`<span class="chip">⏱ ${t.time_from}–${t.time_to}</span>`:''}</div>`}
         <div class="cxp"><div class="cbar"><i style="width:${p/top*100}%"></i></div><div class="cxpl"><span><b>${p} XP</b> ${ty==='bad'?'kept per day':'per day'}</span><span>${pct?pct+' of perfect day':''}</span></div></div>
         ${op?`<div class="cfoot"><small>Saved on every change</small><button class="btn" data-a="cedit" data-id="${esc(t.id)}">All settings ✎</button></div>`:''}
       </div>`}});
   return h+`<p class="chartnote">Changes are saved right away. Tap an icon to pick a new image, ▾ to edit a task here. XP steps by 10 - tap the number to type an exact value.</p></div></section>`;
 }
+/* 6.9.16: time-sensitive switch + times in the Codex quick edit */
+$('#main').addEventListener('change',e=>{const k=e.target.dataset.tw;if(!k)return;const t=tasks.find(x=>x.id===e.target.dataset.id);if(!t)return;
+  if(k==='timed'){t.timed=e.target.checked?1:'';if(t.timed){t.time_from=t.time_from||'08:00';t.time_to=t.time_to||'20:00'}}
+  else t[k]=hmFix(e.target.value);
+  save();render();toast(t.name+' updated')});
 /* inline edits in the Codex table */
 $('#main').addEventListener('change',e=>{const f=e.target.dataset.f,row=e.target.closest('.orow');if(!f||!row)return;
   const t=tasks.find(x=>x.id===row.dataset.id);if(!t)return;
@@ -756,7 +776,7 @@ function openEdit(t,tpl){   /* tpl (used by the Duplicate button in this window)
   editing=t||null;$('#dt').textContent=t?'Edit task':'New task';$('#bDel').style.visibility=t?'visible':'hidden';$('#bDup').style.display=t?'':'none';
   const vt=view.startsWith('__')?'chore':view.split('|')[0],vc=view.startsWith('__')||view.endsWith('|*')?'':view.slice(view.indexOf('|')+1);
   const d=t||tpl||{type:vt,category:vc,icon:'⭐',rarity:'common',goal:10,max_per_day:1,daily_max:0,xp:10,start_progress:0,name:'',description:''};
-  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}
+  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');$('#f_timed').checked=!!d.timed;twShow();dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}
 }
 /* ----- "Count from yesterday" (6.1): a new task normally starts today; ticked, it also joins yesterday's record,
    so you can still check it for yesterday. Also offered when editing a task that is missing from yesterday. ----- */
@@ -785,6 +805,8 @@ function updTitle(){const n=$('#f_name').value.trim();$('#dtName').innerHTML=n?`
 function updIco(){const v=$('#f_icon').value.trim(),b=$('#icoPrev');b.style.borderColor=`var(--rar-${$('#f_rarity').value})`;
   b.innerHTML=/\.(png|jpe?g|gif|webp|svg)$/i.test(v)?`<img src="${esc(v)}" alt="" onerror="this.outerHTML='<span title=&quot;Image not found&quot;>?</span>'">`:`<span>${esc(v)}</span>`}
 $('#f_name').oninput=updTitle;$('#f_rarity').onchange=()=>{updTitle();updIco()};$('#f_icon').oninput=updIco;
+const twShow=()=>{$('#timeFields').hidden=!$('#f_timed').checked};
+$('#f_timed').onchange=()=>{if($('#f_timed').checked){if(!$('#f_time_from').value)$('#f_time_from').value='08:00';if(!$('#f_time_to').value)$('#f_time_to').value='20:00'}twShow()};
 function dlgSetup(d){fillCats(d.category||'');updTitle();updIco();$('#moreSet').open=false}
 /* "Choose…": 6.8.2 — shows a grid of icons already on the server (icon-list.json), no local file picker */
 let iconTarget=null,pickField=null;   // Codex: the picked icon goes straight into that task; Settings: into that field
@@ -827,8 +849,9 @@ $('#bResetDay').onclick=()=>{
 };
 $('#bCancel').onclick=()=>$('#dlg').close();
 $('#bOk').onclick=()=>{
-  const v={};FIELDS.forEach(f=>v[f]=$('#f_'+f).value);
+  const v={};FIELDS.forEach(f=>v[f]=$('#f_'+f).value);v.timed=$('#f_timed').checked?1:'';
   if(!v.name.trim())return $('#f_name').focus();
+  if(v.timed){if(!v.time_from)return $('#f_time_from').focus();if(!v.time_to)return $('#f_time_to').focus()}
   if(editing){Object.assign(editing,norm({...editing,...v}));applyYday(editing)}
   else{const t=norm(v);tasks.push(t);if(days[today()])days[today()][t.id]=mk(t);applyYday(t);view=key(t)}   // new task joins today's record if today is checked in (+ yesterday's, if ticked)
   $('#dlg').close();save();render();
