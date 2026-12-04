@@ -262,7 +262,8 @@
     "Time-sensitive now": "Time-sensitive now",
     "Missed today": "Missed today",
     "Opens later today": "Opens later today",
-    "Closed": "Closed"
+    "Closed": "Closed",
+    "Time window": "Time window"
   },
   "patterns": {
     "Image not found: {0}": "Image not found: {0}",
@@ -357,6 +358,7 @@
     "Newer data from {0}, saved {1}. Load it?": "Newer data from {0}, saved {1}. Load it?",
     "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.": "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.",
     "Opens {0}": "Opens {0}",
-    "{0}: only {1} - {2}": "{0}: only {1} - {2}"
+    "{0}: only {1} - {2}": "{0}: only {1} - {2}",
+    "Check {0}": "Check {0}"
   }
 }

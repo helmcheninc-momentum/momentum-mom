@@ -127,7 +127,7 @@ if(/[?&]ipad\b/.test(location.search)){const Q='(min-width:861px) and (hover:non
     <label>XP per check<input id="f_xp" type="number" min="0"><small>Bonus checks give 10% of this</small></label>
   </div>
   <label class="yday" id="timedRow"><input type="checkbox" id="f_timed"><span><b>Time-sensitive</b> <small>- only checkable between these times (device clock)</small></span></label>
-  <div class="g3" id="timeFields" style="grid-template-columns:1fr 1fr" hidden><label>Earliest time<input id="f_time_from" type="time"></label><label>Latest time<input id="f_time_to" type="time"></label></div>
+  <div id="timeFields" hidden><div id="slotRows"></div></div>
   <label class="yday" id="ydayRow"><input type="checkbox" id="f_yday"><span><b>Count from yesterday</b> <small id="ydayHint"></small></span></label>
   <details class="more" id="moreSet"><summary>More settings</summary>
     <div class="g3">
@@ -145,9 +145,9 @@ if(/[?&]ipad\b/.test(location.search)){const Q='(min-width:861px) and (hover:non
 <script>
 /* ===== DATA ===== */
 /* tasks.csv = task setup.  days.csv = one row per task per checked-in day. */
-const COLS=['id','type','category','name','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','star','timed','time_from','time_to'];   // star: 1 = starred (shown on top of "Available today")
-const DCOLS=['date','task_id','name','type','category','max_per_day','xp','count'];
-const FIELDS=['name','type','category','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','time_from','time_to'];
+const COLS=['id','type','category','name','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress','star','timed','time_slots'];   // star: 1 = starred (shown on top of "Available today")
+const DCOLS=['date','task_id','name','type','category','max_per_day','xp','count','slots'];   // slots: which time slots (0,1,..) the checks of that day used (time-sensitive tasks)
+const FIELDS=['name','type','category','icon','rarity','description','goal','max_per_day','daily_max','xp','start_progress'];
 const BONUS_XP=0.1;          // checks beyond the daily goal (or beyond the total goal) give this share of the XP
 const AUTO_MAX_FACTOR=2;     // daily max = daily goal x this, when a task's daily max is 0/empty
 const RARITIES=['common','uncommon','rare','epic','legendary'];   // frame images: icons/rarity/<name>.png
@@ -195,16 +195,28 @@ function parseLog(s){const o={};String(s||'').split('|').forEach(p=>{const[m,n]=
 /* 6.9.16: time-sensitive tasks - only checkable between time_from and time_to (device clock), only on the real "today" */
 const hmFix=v=>{const m=/^\s*(\d{1,2}):(\d\d)/.exec(String(v??''));return m&&+m[1]<24&&+m[2]<60?String(m[1]).padStart(2,'0')+':'+m[2]:''};
 const hm=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
-const twOn=t=>!!t.timed&&hm(t.time_from)!==null&&hm(t.time_to)!==null;
-function tw(t){if(!twOn(t)||sel!==today())return null;const a=hm(t.time_from),b=hm(t.time_to),d=new Date(),n=d.getHours()*60+d.getMinutes();   // 'in' = checkable now, 'early' = opens later today, 'past' = window over (missed)
-  if(a<=b?(n>=a&&n<=b):(n>=a||n<=b))return'in';return n<a?'early':'past'}
+const slotsFix=v=>String(v??'').split('|').map(x=>{const m=/^\s*(\d{1,2}:\d\d)\s*-\s*(\d{1,2}:\d\d)\s*$/.exec(x);const a=m&&hmFix(m[1]),b=m&&hmFix(m[2]);return a&&b?a+'-'+b:''}).join('|').replace(/\|+$/,'');
+/* one time slot per daily-goal check: check i may only be done inside slot i (an empty slot = any time) */
+const slotsOf=t=>{const n=Math.max(1,t.max_per_day||1),p=String(t.time_slots||'').split('|');return Array.from({length:n},(_,i)=>{const m=/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(p[i]||'');return m?{f:m[1],t:m[2],a:hm(m[1]),b:hm(m[2])}:null})};
+const twOn=t=>!!t.timed&&slotsOf(t).some(Boolean);
+const inSlot=(s,n)=>!s||(s.a<=s.b?(n>=s.a&&n<=s.b):(n>=s.a||n<=s.b));
+function twInfo(t){if(!twOn(t)||sel!==today())return null;const e=entry(t);if(!e)return null;
+  if(e.count>=t.max_per_day)return{st:'in',j:-1,s:null};   // goal reached: bonus checks are free
+  const sl=slotsOf(t),done=new Set(e.slots||[]);let extra=e.count-(e.slots||[]).length;for(let j=0;j<sl.length&&extra>0;j++)if(!done.has(j)){done.add(j);extra--}   // old checks without a slot count for the first free slots
+  const d=new Date(),n=d.getHours()*60+d.getMinutes(),left=sl.map((s,j)=>[s,j]).filter(x=>!done.has(x[1]));
+  const op=left.find(x=>inSlot(x[0],n));if(op)return{st:'in',j:op[1],s:op[0]};
+  const up=left.filter(x=>x[0].a>n).sort((x,y)=>x[0].a-y[0].a)[0];if(up)return{st:'early',j:up[1],s:up[0]};
+  const l=left[left.length-1];return{st:'past',j:l?l[1]:-1,s:l?l[0]:null}}   // 'in' = checkable now, 'early' = opens later today, 'past' = window(s) over
+const tw=t=>{const i=twInfo(t);return i?i.st:null};
+const twSig=()=>tasks.filter(twOn).map(t=>{const i=twInfo(t);return i?i.st+i.j:''}).join();
+const twLabel=(t,i)=>{const s=i&&i.s;return s?s.f+'–'+s.t:slotsOf(t).filter(Boolean).map(x=>x.f+'–'+x.t).join(' · ')};
 function norm(o,i=0){
   /* o.log / o.progress / o.today_count only exist in the old single-file format and are converted once */
   const log=(o.log&&typeof o.log==='object')?o.log:parseLog(o.log);
   if(!Object.keys(log).length&&o.last_date&&num(o.today_count,0)>0)log[o.last_date]=num(o.today_count,0);
   const sum=Object.values(log).reduce((a,b)=>a+b,0);
   const has=o.start_progress!==undefined&&o.start_progress!=='';
-  const t={id:o.id||'t'+Date.now()+i,type:/bad/i.test(o.type||'')?'bad':/treat/i.test(o.type||'')?'treat':'chore',category:(o.category||'General').trim(),name:o.name||'Unnamed',icon:o.icon||'⭐',rarity:(RARITIES.find(r=>r===String(o.rarity||'').trim().toLowerCase())||'common'),description:o.description||'',goal:Math.max(1,num(o.goal,1)),max_per_day:Math.max(1,num(o.max_per_day,1)),daily_max:Math.max(0,num(o.daily_max,0)),xp:Math.max(0,num(o.xp,10)),start_progress:has?Math.max(0,num(o.start_progress,0)):Math.max(0,num(o.progress,0)-sum),star:/^(1|true|yes|x|★)$/i.test(String(o.star??'').trim())?1:'',timed:/^(1|true|yes|x)$/i.test(String(o.timed??'').trim())?1:'',time_from:hmFix(o.time_from),time_to:hmFix(o.time_to)};
+  const t={id:o.id||'t'+Date.now()+i,type:/bad/i.test(o.type||'')?'bad':/treat/i.test(o.type||'')?'treat':'chore',category:(o.category||'General').trim(),name:o.name||'Unnamed',icon:o.icon||'⭐',rarity:(RARITIES.find(r=>r===String(o.rarity||'').trim().toLowerCase())||'common'),description:o.description||'',goal:Math.max(1,num(o.goal,1)),max_per_day:Math.max(1,num(o.max_per_day,1)),daily_max:Math.max(0,num(o.daily_max,0)),xp:Math.max(0,num(o.xp,10)),start_progress:has?Math.max(0,num(o.start_progress,0)):Math.max(0,num(o.progress,0)-sum),star:/^(1|true|yes|x|★)$/i.test(String(o.star??'').trim())?1:'',timed:/^(1|true|yes|x)$/i.test(String(o.timed??'').trim())?1:'',time_slots:slotsFix(String(o.time_slots??'')!==''?o.time_slots:(hmFix(o.time_from)&&hmFix(o.time_to)?hmFix(o.time_from)+'-'+hmFix(o.time_to):''))};   // time_from/time_to = 6.9.16 files
   if(sum)t._log=log;
   return t;
 }
@@ -231,7 +243,7 @@ const toCSV=()=>'\uFEFF'+[COLS.join(DELIM),...tasks.map(t=>COLS.map(c=>q(c==='ty
 function toDaysCSV(){
   const rows=[];
   Object.keys(days).sort().forEach(d=>Object.entries(days[d]).forEach(([id,e])=>{const s=e.snap||{};
-    rows.push([d,id,s.name,s.type,s.category,s.max_per_day,s.xp,e.count].map(q).join(DELIM))}));
+    rows.push([d,id,s.name,s.type,s.category,s.max_per_day,s.xp,e.count,(e.slots||[]).join('|')].map(q).join(DELIM))}));
   return '\uFEFF'+[DCOLS.join(DELIM),...rows].join('\r\n')+'\r\n';
 }
 const kindOf=t=>/(^|[;,])task_id([;,]|$)/.test(t.replace(/^\uFEFF/,'').split('\n')[0])?'days':'tasks';
@@ -239,7 +251,7 @@ const loadTasks=t=>{tasks=parseCSV(t).map(norm);return migrate()};
 function loadDays(t){
   const rows=parseCSV(t);days={};
   rows.forEach(r=>{const d=(r.date||'').trim(),id=(r.task_id||'').trim();if(!/^\d{4}-\d\d-\d\d$/.test(d)||!id)return;
-    (days[d]??={})[id]={count:Math.max(0,num(r.count,0)),snap:{name:r.name||'',type:r.type||'',category:r.category||'',max_per_day:r.max_per_day||'',xp:r.xp||''}}});
+    (days[d]??={})[id]={count:Math.max(0,num(r.count,0)),slots:String(r.slots||'').split('|').filter(x=>/^\d+$/.test(x)).map(Number),snap:{name:r.name||'',type:r.type||'',category:r.category||'',max_per_day:r.max_per_day||'',xp:r.xp||''}}});
 }
 
 /* ===== VERSION: MAJOR.MINOR.PATCH - change ONLY here (mobile cache name is derived from it); log it in CHANGELOG.md ===== */
@@ -437,9 +449,9 @@ function replay(t,row,btn){
 }
 function claim(t){
   const e=entry(t);if(!e||e.count>=dmax(t)||isFuture())return;
-  {const w=tw(t);if(w&&w!=='in'){toast(t.name+': only '+t.time_from+' - '+t.time_to);return}}
+  let tj=-1;{const w=twInfo(t);if(w&&w.st!=='in'){toast(t.name+': '+(w.s?'only '+w.s.f+' - '+w.s.t:'closed'));return}if(w)tj=w.j}
   const bonus=nextBonus(t);
-  e.count++;checkSound(t,e.count);save();
+  e.count++;if(tj>=0)(e.slots||(e.slots=[])).push(tj);checkSound(t,e.count);save();
   if(!bonus&&e.count>=t.max_per_day&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const id=t.id;completing.add(id);setTimeout(()=>{completing.delete(id);collapsing.add(id);render();setTimeout(()=>{collapsing.delete(id);render()},COLLAPSE_MS+60)},COMPLETE_MS)}
   render();
   if(completing.has(t.id)){const el=document.querySelector(`.task.completing[data-id="${CSS.escape(t.id)}"]`);   // floating copy above everything
@@ -449,7 +461,7 @@ function claim(t){
   if(t.type==='bad'){if(bonus){toast(t.name+': slipped again · '+(t.max_per_day-used(t))+' / '+t.max_per_day);return}toast(used(t)>=t.max_per_day?t.name+': allowance used up · -'+t.xp+' XP':t.name+': '+(t.max_per_day-used(t))+' / '+t.max_per_day+' left');return}
   toast('+'+(bonus?Number((t.xp*BONUS_XP).toFixed(1))+' XP (bonus)':t.xp+' XP')+(used(t)===t.max_per_day?' · '+t.name+': daily goal reached':''));
 }
-function undo(t){const e=entry(t);if(!e||!e.count)return;e.count--;HOOK('task:undo',{task:t});save();render()}
+function undo(t){const e=entry(t);if(!e||!e.count)return;e.count--;if(e.slots&&e.slots.length>e.count)e.slots.pop();HOOK('task:undo',{task:t});save();render()}
 function checkIn(){
   if(days[sel]||isFuture()||!tasks.length)return;
   days[sel]={};tasks.forEach(t=>days[sel][t.id]=mk(t));HOOK('day:checkin',{date:sel});save();render();toast('Checked in for '+fmtDate(sel));
@@ -481,13 +493,13 @@ function achBox(n,total,k='ach'){
 }
 function row(t,arr){
   const clp=collapsing.has(t.id)&&arr!==true,arv=collapsing.has(t.id)&&arr===true;   // arr: this row is shown in the "reached" place, where it grows in while its old place closes
-  const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day',w=tw(t),lock=!!w&&w!=='in'&&!cap;
+  const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day',ti=twInfo(t),w=ti?ti.st:null,lock=!!w&&w!=='in'&&!cap;
   return `<div class="task ${lock?'twlock':''} ${w?'tw-'+w:''} ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
-  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}${twOn(t)?` <span class="tmw">${t.time_from}–${t.time_to}</span>`:''}</span>${t.type==='bad'?rbar(u,dg,'rowbar'):bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
-  <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future||lock?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':lock?(w==='early'?'Opens '+t.time_from:'Closed'):cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
+  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}${twOn(t)?` <span class="tmw">${twLabel(t,ti)}</span>`:''}</span>${t.type==='bad'?rbar(u,dg,'rowbar'):bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
+  <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future||lock?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':lock?(w==='early'?'Opens '+(ti&&ti.s?ti.s.f:''):'Closed'):cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
   <div class="side"><button data-a="star" class="star ${t.star?'on':''}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button><button data-a="undo" title="Undo last check on this day" ${u?'':'disabled'}>↶</button><button data-a="reset" class="rst" title="Reset this task to 0 for the shown day" aria-label="Reset" ${u?'':'disabled'}>&#x232B;&#xFE0E;</button><button data-a="edit" title="Edit">✎</button></div></div></div>`;   /* DESKTOP ONLY: hover pill with "+" (duplicate), see arcane.css */
 }
-let _twSig='';setInterval(()=>{if(tasks.some(twOn)&&tasks.filter(twOn).map(tw).join()!==_twSig)render()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tasks.some(twOn)&&tasks.filter(twOn).map(tw).join()!==_twSig)render()});
+let _twSig='';setInterval(()=>{if(tasks.some(twOn)&&twSig()!==_twSig)render()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tasks.some(twOn)&&twSig()!==_twSig)render()});
 const checkinBox=()=>`<div class="checkin"><p>${isFuture()?'This day has not started yet.':'No record for '+esc(fmtDate(sel))+' yet.'}</p>${isFuture()?'':'<button class="btn primary" data-a="checkin">Check in</button>'}</div>`;
 const catsOf=ty=>[...new Set(tasks.filter(t=>t.type===ty).map(t=>t.category))];
 const catStat=(ty,c)=>{const l=tasks.filter(t=>key(t)===ty+'|'+c),b=days[sel]?l.filter(entry):l;return[b.filter(dayDone).length,b.length]};   // tasks that reached today's daily goal
@@ -592,7 +604,7 @@ function render(){
     h=`<h3>${esc(c)} — ${label}</h3>`+(days[sel]?`<div class="list">${l.length?l.map(row).join(''):'<div class="empty">No tasks of this category on this day.</div>'}</div>`:checkinBox());
   }}
   if(view!==_lastView){HOOK('view:change',{view,prev:_lastView});_lastView=view}
-  _twSig=tasks.filter(twOn).map(tw).join();$('#main').innerHTML=h;alignAchBars();armAnim();drawLegacy();fitInv();window.scrollTo(0,sy);colEl.scrollTop=cy;renderCal();HOOK('render',{view});
+  _twSig=twSig();$('#main').innerHTML=h;alignAchBars();armAnim();drawLegacy();fitInv();window.scrollTo(0,sy);colEl.scrollTop=cy;renderCal();HOOK('render',{view});
 }
 document.addEventListener('click',e=>{
   const sm=e.target.closest('[data-sum]');if(sm){sumOpen=!sumOpen;render();return}
@@ -656,8 +668,8 @@ function codexView(){
         ${op?`<div class="cedgrid">
             <div class="cf cfull"><label>Rarity</label><div class="crseg">${RARITIES.map(r=>`<button class="${r===t.rarity?'on':''}" data-a="crset" data-id="${esc(t.id)}" data-r="${r}" style="--rc:var(--rar-${r})">${{common:'Com',uncommon:'Unc',rare:'Rare',epic:'Epic',legendary:'Leg'}[r]}</button>`).join('')}</div></div>
             ${step('max_per_day',1,t.max_per_day,1,'Daily goal')}${step('xp',10,t.xp,0,'XP / check')}
-            <div class="cf cfull ctw"><label class="chkrow"><input type="checkbox" data-tw="timed" data-id="${esc(t.id)}" ${t.timed?'checked':''}>Time-sensitive</label><div class="ctwt"><label>Earliest<input type="time" data-tw="time_from" data-id="${esc(t.id)}" value="${esc(t.time_from||'')}" ${t.timed?'':'disabled'}></label><label>Latest<input type="time" data-tw="time_to" data-id="${esc(t.id)}" value="${esc(t.time_to||'')}" ${t.timed?'':'disabled'}></label></div></div>
-          </div>`:`<div class="cchips"><span class="chip rar" style="--rc:var(--rar-${t.rarity})">${RLABEL[t.rarity]}</span><span class="chip"><b>${t.max_per_day}×</b> per day</span><span class="chip"><b>${t.xp}</b> XP / check</span>${twOn(t)?`<span class="chip">⏱ ${t.time_from}–${t.time_to}</span>`:''}</div>`}
+            <div class="cf cfull ctw"><label class="chkrow"><input type="checkbox" data-tw="timed" data-id="${esc(t.id)}" ${t.timed?'checked':''}>Time-sensitive</label>${t.timed?`<div class="ctws">${slotsOf(t).map((s,i,a)=>`<div class="ctwr"><span class="sn">${a.length>1?'Check '+(i+1):'Window'}</span><input type="time" data-tw="s_f" data-i="${i}" data-id="${esc(t.id)}" value="${s?s.f:''}" aria-label="Earliest time"><b>–</b><input type="time" data-tw="s_t" data-i="${i}" data-id="${esc(t.id)}" value="${s?s.t:''}" aria-label="Latest time"></div>`).join('')}</div>`:''}</div>
+          </div>`:`<div class="cchips"><span class="chip rar" style="--rc:var(--rar-${t.rarity})">${RLABEL[t.rarity]}</span><span class="chip"><b>${t.max_per_day}×</b> per day</span><span class="chip"><b>${t.xp}</b> XP / check</span>${twOn(t)?`<span class="chip">⏱ ${twLabel(t,null)}</span>`:''}</div>`}
         <div class="cxp"><div class="cbar"><i style="width:${p/top*100}%"></i></div><div class="cxpl"><span><b>${p} XP</b> ${ty==='bad'?'kept per day':'per day'}</span><span>${pct?pct+' of perfect day':''}</span></div></div>
         ${op?`<div class="cfoot"><small>Saved on every change</small><button class="btn" data-a="cedit" data-id="${esc(t.id)}">All settings ✎</button></div>`:''}
       </div>`}});
@@ -665,8 +677,8 @@ function codexView(){
 }
 /* 6.9.16: time-sensitive switch + times in the Codex quick edit */
 $('#main').addEventListener('change',e=>{const k=e.target.dataset.tw;if(!k)return;const t=tasks.find(x=>x.id===e.target.dataset.id);if(!t)return;
-  if(k==='timed'){t.timed=e.target.checked?1:'';if(t.timed){t.time_from=t.time_from||'08:00';t.time_to=t.time_to||'20:00'}}
-  else t[k]=hmFix(e.target.value);
+  if(k==='timed'){t.timed=e.target.checked?1:'';if(t.timed&&!twOn(t))t.time_slots=slotsOf(t).map(()=>'08:00-20:00').join('|')}
+  else{const sl=slotsOf(t).map(x=>x?x.f+'-'+x.t:'-'),i=+e.target.dataset.i,p=sl[i].split('-'),v=hmFix(e.target.value);if(k==='s_f')p[0]=v;else p[1]=v;sl[i]=p[0]&&p[1]?p[0]+'-'+p[1]:'';t.time_slots=slotsFix(sl.map(x=>x==='-'?'':x).join('|'))}
   save();render();toast(t.name+' updated')});
 /* inline edits in the Codex table */
 $('#main').addEventListener('change',e=>{const f=e.target.dataset.f,row=e.target.closest('.orow');if(!f||!row)return;
@@ -776,7 +788,7 @@ function openEdit(t,tpl){   /* tpl (used by the Duplicate button in this window)
   editing=t||null;$('#dt').textContent=t?'Edit task':'New task';$('#bDel').style.visibility=t?'visible':'hidden';$('#bDup').style.display=t?'':'none';
   const vt=view.startsWith('__')?'chore':view.split('|')[0],vc=view.startsWith('__')||view.endsWith('|*')?'':view.slice(view.indexOf('|')+1);
   const d=t||tpl||{type:vt,category:vc,icon:'⭐',rarity:'common',goal:10,max_per_day:1,daily_max:0,xp:10,start_progress:0,name:'',description:''};
-  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');$('#f_timed').checked=!!d.timed;twShow();dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}
+  FIELDS.forEach(f=>$('#f_'+f).value=d[f]??'');$('#f_timed').checked=!!d.timed;dlgSlots=String(d.time_slots||'').split('|');slotBuild(false);twShow();dlgSetup(d);setupYday(t);$('#dlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}
 }
 /* ----- "Count from yesterday" (6.1): a new task normally starts today; ticked, it also joins yesterday's record,
    so you can still check it for yesterday. Also offered when editing a task that is missing from yesterday. ----- */
@@ -806,7 +818,13 @@ function updIco(){const v=$('#f_icon').value.trim(),b=$('#icoPrev');b.style.bord
   b.innerHTML=/\.(png|jpe?g|gif|webp|svg)$/i.test(v)?`<img src="${esc(v)}" alt="" onerror="this.outerHTML='<span title=&quot;Image not found&quot;>?</span>'">`:`<span>${esc(v)}</span>`}
 $('#f_name').oninput=updTitle;$('#f_rarity').onchange=()=>{updTitle();updIco()};$('#f_icon').oninput=updIco;
 const twShow=()=>{$('#timeFields').hidden=!$('#f_timed').checked};
-$('#f_timed').onchange=()=>{if($('#f_timed').checked){if(!$('#f_time_from').value)$('#f_time_from').value='08:00';if(!$('#f_time_to').value)$('#f_time_to').value='20:00'}twShow()};
+let dlgSlots=[];
+function slotRead(){return [...document.querySelectorAll('#slotRows .slotrow')].map(r=>{const a=r.querySelector('.sf').value,b=r.querySelector('.st').value;return a&&b?a+'-'+b:''})}
+function slotBuild(keep){if(keep&&document.querySelector('#slotRows .slotrow'))dlgSlots=slotRead();
+  const n=Math.min(12,Math.max(1,num($('#f_max_per_day').value,1)));
+  $('#slotRows').innerHTML=Array.from({length:n},(_,i)=>{const p=(dlgSlots[i]||'').split('-');return `<div class="slotrow"><span class="sn">${n>1?'Check '+(i+1):'Time window'}</span><label><small>Earliest time</small><input type="time" class="sf" value="${p[0]||''}"></label><label><small>Latest time</small><input type="time" class="st" value="${p[1]||''}"></label></div>`}).join('')}
+$('#f_max_per_day').addEventListener('input',()=>slotBuild(true));
+$('#f_timed').onchange=()=>{if($('#f_timed').checked){slotBuild(true);if(!slotRead().some(Boolean)){dlgSlots=slotRead().map(()=>'08:00-20:00');slotBuild(false)}}twShow()};
 function dlgSetup(d){fillCats(d.category||'');updTitle();updIco();$('#moreSet').open=false}
 /* "Choose…": 6.8.2 — shows a grid of icons already on the server (icon-list.json), no local file picker */
 let iconTarget=null,pickField=null;   // Codex: the picked icon goes straight into that task; Settings: into that field
@@ -844,14 +862,16 @@ $('#bReset').onclick=()=>{
 $('#bResetDay').onclick=()=>{
   if(!days[sel]){toast('No record for this day');return}
   if(!confirm(T('Reset all checks on '+fmtDate(sel)+' to zero? The day stays checked in; other days are not touched.')))return;
-  Object.values(days[sel]).forEach(e=>e.count=0);
+  Object.values(days[sel]).forEach(e=>{e.count=0;e.slots=[]});
   save();render();toast('Day reset');
 };
 $('#bCancel').onclick=()=>$('#dlg').close();
 $('#bOk').onclick=()=>{
   const v={};FIELDS.forEach(f=>v[f]=$('#f_'+f).value);v.timed=$('#f_timed').checked?1:'';
   if(!v.name.trim())return $('#f_name').focus();
-  if(v.timed){if(!v.time_from)return $('#f_time_from').focus();if(!v.time_to)return $('#f_time_to').focus()}
+  if(v.timed){const rows=[...document.querySelectorAll('#slotRows .slotrow')],vals=slotRead();
+    for(let i=0;i<rows.length;i++){const a=rows[i].querySelector('.sf'),b=rows[i].querySelector('.st');if(!!a.value!==!!b.value)return(a.value?b:a).focus()}
+    if(!vals.some(Boolean))return rows[0].querySelector('.sf').focus();v.time_slots=vals.join('|')}else v.time_slots=editing?editing.time_slots||'':'';
   if(editing){Object.assign(editing,norm({...editing,...v}));applyYday(editing)}
   else{const t=norm(v);tasks.push(t);if(days[today()])days[today()][t.id]=mk(t);applyYday(t);view=key(t)}   // new task joins today's record if today is checked in (+ yesterday's, if ticked)
   $('#dlg').close();save();render();
@@ -988,7 +1008,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-a="more"]'
 /* phone: eraser button in the burger menu sets this task back to 0 for the shown day */
 document.addEventListener('click',e=>{const r=e.target.closest('[data-a="reset"]');if(!r)return;e.stopPropagation();e.preventDefault();
   const row=r.closest('.task'),t=tasks.find(x=>x.id===row.dataset.id),en=t&&entry(t);if(!en||!en.count)return;
-  en.count=0;HOOK('task:reset',{task:t});save();render();toast('Reset: '+t.name+' is back to 0 today')},true);
+  en.count=0;en.slots=[];HOOK('task:reset',{task:t});save();render();toast('Reset: '+t.name+' is back to 0 today')},true);
 /* ===== 6.5.5: phone - only the XP bar stays at the top when scrolling (level, title and calendar scroll away) ===== */
 {const xs=$('#xpstick'),bar=$('#xpbar'),hd=document.querySelector('.top .hd'),mq=matchMedia('(max-width:860px),(min-width:861px) and (hover:none) and (pointer:coarse)');
   const place=()=>{if(mq.matches){if(bar.parentElement!==xs)xs.appendChild(bar)}else if(bar.parentElement!==hd)hd.appendChild(bar)};

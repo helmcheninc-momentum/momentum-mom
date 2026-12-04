@@ -262,7 +262,8 @@
     "Time-sensitive now": "Jetzt zeitkritisch",
     "Missed today": "Heute verpasst",
     "Opens later today": "Öffnet später heute",
-    "Closed": "Geschlossen"
+    "Closed": "Geschlossen",
+    "Time window": "Zeitfenster"
   },
   "patterns": {
     "Image not found: {0}": "Bild nicht gefunden: {0}",
@@ -357,6 +358,7 @@
     "Newer data from {0}, saved {1}. Load it?": "Neuere Daten von {0}, gespeichert {1}. Laden?",
     "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.": "Die Daten auf diesem Gerät durch das Backup von {0} ({1}) ersetzen? Seitdem hier gemachte Änderungen gehen verloren.",
     "Opens {0}": "Ab {0}",
-    "{0}: only {1} - {2}": "{0}: nur {1} - {2}"
+    "{0}: only {1} - {2}": "{0}: nur {1} - {2}",
+    "Check {0}": "Abhaken {0}"
   }
 }
