@@ -263,7 +263,9 @@
     "Missed today": "Missed today",
     "Opens later today": "Opens later today",
     "Closed": "Closed",
-    "Time window": "Time window"
+    "Time window": "Time window",
+    "Day starts at": "Day starts at",
+    "Default 00:00. With e.g. 03:00 a day runs from 03:00 to 03:00: a check at 00:30 still counts for the evening before, and time windows over midnight (23:00 - 01:30) belong to one day.": "Default 00:00. With e.g. 03:00 a day runs from 03:00 to 03:00: a check at 00:30 still counts for the evening before, and time windows over midnight (23:00 - 01:30) belong to one day."
   },
   "patterns": {
     "Image not found: {0}": "Image not found: {0}",
@@ -359,6 +361,7 @@
     "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.": "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.",
     "Opens {0}": "Opens {0}",
     "{0}: only {1} - {2}": "{0}: only {1} - {2}",
-    "Check {0}": "Check {0}"
+    "Check {0}": "Check {0}",
+    "Day starts at {0}": "Day starts at {0}"
   }
 }

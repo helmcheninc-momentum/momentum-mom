@@ -171,7 +171,9 @@ const lvlCost=L=>costs(scale,L)[L-1];                       // XP cost of level 
 const thr=L=>costs(scale,L-1).reduce((a,b)=>a+b,0);        // total XP needed to reach level L
 const levelOf=xp=>{let L=1,t=0;for(const c of costs(scale,998)){if(t+c>xp)break;t+=c;L++}return L};
 const $=s=>document.querySelector(s);
-const today=()=>new Date().toLocaleDateString('sv');
+/* 6.9.18: "Day starts at" (default 00:00): the app's day runs from that time to the same time next day, e.g. 03:00 - then a late-night check at 00:30 still counts for the evening before */
+let DAYSTART=0;try{const m=/^(\d\d):(\d\d)$/.exec(localStorage.getItem('ps_daystart')||'');if(m)DAYSTART=+m[1]*60+ +m[2]}catch(e){}
+const today=()=>new Date(Date.now()-DAYSTART*60000).toLocaleDateString('sv');
 let sel=today(),calOpen=false,calMonth='';   // sel = day shown, format YYYY-MM-DD
 const pd=s=>new Date(s+'T12:00:00');
 const ds=d=>d.toLocaleDateString('sv');
@@ -197,13 +199,13 @@ const hmFix=v=>{const m=/^\s*(\d{1,2}):(\d\d)/.exec(String(v??''));return m&&+m[
 const hm=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
 const slotsFix=v=>String(v??'').split('|').map(x=>{const m=/^\s*(\d{1,2}:\d\d)\s*-\s*(\d{1,2}:\d\d)\s*$/.exec(x);const a=m&&hmFix(m[1]),b=m&&hmFix(m[2]);return a&&b?a+'-'+b:''}).join('|').replace(/\|+$/,'');
 /* one time slot per daily-goal check: check i may only be done inside slot i (an empty slot = any time) */
-const slotsOf=t=>{const n=Math.max(1,t.max_per_day||1),p=String(t.time_slots||'').split('|');return Array.from({length:n},(_,i)=>{const m=/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(p[i]||'');return m?{f:m[1],t:m[2],a:hm(m[1]),b:hm(m[2])}:null})};
+const slotsOf=t=>{const n=Math.max(1,t.max_per_day||1),p=String(t.time_slots||'').split('|');return Array.from({length:n},(_,i)=>{const m=/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(p[i]||'');return m?{f:m[1],t:m[2],a:(hm(m[1])-DAYSTART+1440)%1440,b:(hm(m[2])-DAYSTART+1440)%1440}:null})};   // a / b: minutes since the day started
 const twOn=t=>!!t.timed&&slotsOf(t).some(Boolean);
 const inSlot=(s,n)=>!s||(s.a<=s.b?(n>=s.a&&n<=s.b):(n>=s.a||n<=s.b));
 function twInfo(t){if(!twOn(t)||sel!==today())return null;const e=entry(t);if(!e)return null;
   if(e.count>=t.max_per_day)return{st:'in',j:-1,s:null};   // goal reached: bonus checks are free
   const sl=slotsOf(t),done=new Set(e.slots||[]);let extra=e.count-(e.slots||[]).length;for(let j=0;j<sl.length&&extra>0;j++)if(!done.has(j)){done.add(j);extra--}   // old checks without a slot count for the first free slots
-  const d=new Date(),n=d.getHours()*60+d.getMinutes(),left=sl.map((s,j)=>[s,j]).filter(x=>!done.has(x[1]));
+  const d=new Date(),n=(d.getHours()*60+d.getMinutes()-DAYSTART+1440)%1440,left=sl.map((s,j)=>[s,j]).filter(x=>!done.has(x[1]));
   const op=left.find(x=>inSlot(x[0],n));if(op)return{st:'in',j:op[1],s:op[0]};
   const up=left.filter(x=>x[0].a>n).sort((x,y)=>x[0].a-y[0].a)[0];if(up)return{st:'early',j:up[1],s:up[0]};
   const l=left[left.length-1];return{st:'past',j:l?l[1]:-1,s:l?l[0]:null}}   // 'in' = checkable now, 'early' = opens later today, 'past' = window(s) over
@@ -910,6 +912,8 @@ $('#setbody').innerHTML=Object.entries(SETKINDS).map(([k,o])=>`<details class="s
   <label class="sndrow">My Name:<input id="f_myname" type="text" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Name or ID"></label>
   <label class="chkrow"><input type="checkbox" id="f_light">Light theme (white and gray)</label>
   <label class="chkrow"><input type="checkbox" id="f_easy">Easy-Read</label>
+  <label class="sndrow">Day starts at<input id="f_daystart" type="time" step="60"></label>
+  <p class="note">Default 00:00. With e.g. 03:00 a day runs from 03:00 to 03:00: a check at 00:30 still counts for the evening before, and time windows over midnight (23:00 - 01:30) belong to one day.</p>
   <label class="sndrow">Language<select id="f_lang">${LANG.list.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label>
   <p class="note">Changes apply right away. Kept on this device.</p></details>`;
 /* sound settings: read from / written to sounds.js right away (kept in this browser) */
@@ -925,6 +929,7 @@ $('#f_light').onchange=e=>applyTheme(e.target.checked);
 /* 6.9.14: Easy-Read checkbox - same idea as the theme: applies right away, kept on this device (ps_easy, part of Export setup) */
 function applyEasy(on){document.documentElement.classList.toggle('easy',on);try{localStorage.setItem('ps_easy',on?'1':'0')}catch(e){}}
 $('#f_easy').onchange=e=>applyEasy(e.target.checked);
+$('#f_daystart').onchange=e=>{const v=/^\d\d:\d\d$/.test(e.target.value)?e.target.value:'00:00',was=today();try{localStorage.setItem('ps_daystart',v)}catch(x){}DAYSTART=+v.slice(0,2)*60+ +v.slice(3);if(sel===was)sel=today();save();render();toast('Day starts at '+v)};
 $('#f_lang').onchange=e=>LANG.set(e.target.value);
 /* 6.9.4: "My Name:" - a personal name / ID shown at the right edge of the top bar and in the browser tab title ("Momentum <name>"). Kept on this device (ps_name, part of Export setup) */
 function applyName(){let n='';try{n=(localStorage.getItem('ps_name')||'').trim()}catch(e){}
@@ -940,7 +945,7 @@ $('#bSndTest').onclick=()=>{sndTest.forEach(clearTimeout);sndTest=[1,2,3,4].map(
 document.querySelectorAll('#setbody [data-pick]').forEach(b=>b.onclick=()=>{pickField=$('#'+b.dataset.pick);$('#bIcon').onclick()});
 {const w=$('#moreTools'),h=$('#advSum');h.onclick=()=>w.classList.toggle('open');h.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();w.classList.toggle('open')}}}
 $('#bSettings').onclick=()=>{document.querySelectorAll('#setbody details.setsec').forEach(d=>d.open=false);   /* 6.9.8: only the headlines show when the window opens */
-  Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_easy').checked=document.documentElement.classList.contains('easy');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}};
+  Object.keys(SETKINDS).forEach(k=>{const c=settings[k];$('#f_'+k+'_target').value=c.target;$('#f_'+k+'_icon').value=c.icon;ACH_STATES.forEach(x=>$('#f_'+k+'_i_'+x).value=c.icons[x]||'')});sndFill();$('#f_light').checked=document.documentElement.classList.contains('light');$('#f_easy').checked=document.documentElement.classList.contains('easy');$('#f_daystart').value=String(Math.floor(DAYSTART/60)).padStart(2,'0')+':'+String(DAYSTART%60).padStart(2,'0');$('#f_lang').value=LANG.code;try{$('#f_myname').value=localStorage.getItem('ps_name')||''}catch(e){}$('#setdlg').showModal();{const a=document.activeElement;if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,summary'))a.blur()}};
 $('#setCancel').onclick=()=>$('#setdlg').close();
 $('#setOk').onclick=()=>{Object.entries(SETKINDS).forEach(([k,o])=>{const c=settings[k];c.target=Math.max(0,Math.floor(+$('#f_'+k+'_target').value)||0);c.icon=$('#f_'+k+'_icon').value.trim()||o.def;c.icons={};ACH_STATES.forEach(x=>{const v=$('#f_'+k+'_i_'+x).value.trim();if(v)c.icons[x]=v})});
   try{localStorage.setItem('ps_settings',JSON.stringify({dailyTarget:settings.ach.target,achIcon:settings.ach.icon,achIcons:settings.ach.icons,bad:{dailyTarget:settings.bad.target,icon:settings.bad.icon,icons:settings.bad.icons}}))}catch(e){}$('#setdlg').close();render();toast('Settings saved')};
@@ -1030,7 +1035,7 @@ if(ADMIN)window.PS={version:APP_VERSION,
 /* 6.3.1: a device / browser with no Momentum data yet (no ps_* / progression.* keys) loads default-setup.json
    (tasks, days, settings, XP scaling, sound) once and restarts with it. Devices that already have data are never touched.
    On the NAS the tasks / days are then replaced by the newest export from latest.php as usual. */
-const HAS_DATA=()=>Object.keys(localStorage).some(k=>SETUP_KEY(k)&&k!=='ps_theme'&&k!=='ps_lang'&&k!=='ps_name'&&k!=='ps_easy');   /* 6.8.3: the theme choice alone does not count as data */
+const HAS_DATA=()=>Object.keys(localStorage).some(k=>SETUP_KEY(k)&&k!=='ps_theme'&&k!=='ps_lang'&&k!=='ps_name'&&k!=='ps_easy'&&k!=='ps_daystart');   /* 6.8.3: the theme choice alone does not count as data */
 if(!HAS_DATA())fetch('default-setup.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   const o=j&&j.storage;if(!o||typeof o!=='object'||HAS_DATA())return;
   const keys=Object.keys(o).filter(SETUP_KEY);if(!keys.length)return;

@@ -263,7 +263,9 @@
     "Missed today": "Heute verpasst",
     "Opens later today": "Öffnet später heute",
     "Closed": "Geschlossen",
-    "Time window": "Zeitfenster"
+    "Time window": "Zeitfenster",
+    "Day starts at": "Der Tag beginnt um",
+    "Default 00:00. With e.g. 03:00 a day runs from 03:00 to 03:00: a check at 00:30 still counts for the evening before, and time windows over midnight (23:00 - 01:30) belong to one day.": "Standard 00:00. Bei z. B. 03:00 läuft ein Tag von 03:00 bis 03:00: ein Haken um 00:30 zählt noch für den Abend davor, und Zeitfenster über Mitternacht (23:00 - 01:30) gehören zu einem Tag."
   },
   "patterns": {
     "Image not found: {0}": "Bild nicht gefunden: {0}",
@@ -359,6 +361,7 @@
     "Replace the data on this device with the backup from {0} ({1})? Changes made here since then are lost.": "Die Daten auf diesem Gerät durch das Backup von {0} ({1}) ersetzen? Seitdem hier gemachte Änderungen gehen verloren.",
     "Opens {0}": "Ab {0}",
     "{0}: only {1} - {2}": "{0}: nur {1} - {2}",
-    "Check {0}": "Abhaken {0}"
+    "Check {0}": "Abhaken {0}",
+    "Day starts at {0}": "Der Tag beginnt um {0}"
   }
 }
