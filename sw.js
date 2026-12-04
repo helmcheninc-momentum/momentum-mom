@@ -1,4 +1,4 @@
-// build: 6.9.14  (updated by make-mobile-zip.bat - a changed sw.js makes the phone fetch the new version)
+// build: 6.9.15  (updated by make-mobile-zip.bat - a changed sw.js makes the phone fetch the new version)
 /* Offline mode for the Progression System.
    The phone keeps a copy of every file listed below and always starts from that copy (fast, works offline).
    When the little server (a-Shell) is running, the copy is refreshed in the background: a new version shows from the next start.

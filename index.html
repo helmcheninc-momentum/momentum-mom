@@ -437,7 +437,7 @@ function claim(t){
     if(el){const r=el.getBoundingClientRect(),g=el.cloneNode(true);g.classList.remove('completing');g.classList.add('task-ghost');
       Object.assign(g.style,{position:'absolute',left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'});   // 6.5.4: page coordinatesif(r.left<24||innerWidth-r.right<24)g.style.setProperty('--k','0');   // no room at the sides (phone): grow up and down only
       document.body.appendChild(g);setTimeout(()=>g.remove(),COMPLETE_MS+60);if(t.type!=='bad')setTimeout(()=>flyIcon(g),COMPLETE_MS*.55)}}
-  if(t.type==='bad'){if(bonus){toast(t.name+': slipped again '+used(t)+'/'+dmax(t));return}toast(used(t)>=t.max_per_day?t.name+': completed · -'+t.xp+' XP':t.name+': '+used(t)+'/'+t.max_per_day);return}
+  if(t.type==='bad'){if(bonus){toast(t.name+': slipped again · '+(t.max_per_day-used(t))+' / '+t.max_per_day);return}toast(used(t)>=t.max_per_day?t.name+': allowance used up · -'+t.xp+' XP':t.name+': '+(t.max_per_day-used(t))+' / '+t.max_per_day+' left');return}
   toast('+'+(bonus?Number((t.xp*BONUS_XP).toFixed(1))+' XP (bonus)':t.xp+' XP')+(used(t)===t.max_per_day?' · '+t.name+': daily goal reached':''));
 }
 function undo(t){const e=entry(t);if(!e||!e.count)return;e.count--;HOOK('task:undo',{task:t});save();render()}
@@ -448,6 +448,8 @@ function checkIn(){
 
 /* ===== RENDER ===== */
 const bar=(a,b,cls='',extra='',label='')=>`<div class="bar ${cls}"><i style="width:${Math.min(100,a/b*100)}%"></i><b>${label?`<span class="l">${esc(label)}</span>`:''}<span>${a} / ${b}${extra}</span></b></div>`;
+/* 6.9.15: Bad Treats count DOWN - the bar starts full at the daily allowance (11 / 11), every check takes one away, at 0 the goal is used up, further slips go below zero (-1 / 11). Stored counts are unchanged, only the display is inverted */
+const rbar=(used,allow,cls='')=>{const r=allow-used;return `<div class="bar ${cls}${r<0?' neg':''}"><i style="width:${Math.max(0,Math.min(100,r/allow*100))}%"></i><b><span>${r} / ${allow}</span></b></div>`};
 const icon=t=>(/\.(png|jpe?g|gif|webp|svg)$/i.test(t.icon)?`<img src="${esc(t.icon)}" alt="" onerror="this.outerHTML='<span>?</span>'">`:`<span>${esc(t.icon)}</span>`)+`<img class="rar" src="icons/rarity/${t.type==='bad'&&used(t)>=t.max_per_day?'bad':t.rarity}.png" alt="" onerror="this.remove()">`;   // completed bad treats (red) use icons/rarity/bad.png
 /* "Achieved Goals" box on the summary page: looks like a task box, but is driven by the tasks of the day (no buttons) */
 const SETKINDS={ach:{name:'Achieved Goals',def:'t.png'},bad:{name:'Bad Treats',def:'b.png'}};
@@ -466,13 +468,13 @@ function achBox(n,total,k='ach'){
   /* colors: below target = standard box with grey icon frame; target reached = uncommon fill, +1 rare, +2 epic, +3 or more legendary */
   const rar=achRar(n,tg),slim=false,fr=k==='bad'&&full?'bad':rar;   // Bad Treats box: only headline + bar until its goal is reached
   return `<div class="task ach ${k}box rarity-${rar} ${full?'done':''} ${k==='bad'?'badtask':''} ${slim?'slim':''} ${n>0?'some':''}">${slim?'<div class="ico ghost"></div>':`<div class="ico">${ic}<img class="rar" src="icons/rarity/${fr}.png" alt="" onerror="this.remove()"></div>`}
-  <div class="tmid"><span class="nm">${SETKINDS[k].name}</span>${slim?'':`<span class="sub">${k==='bad'?`${tg} allowed ${when}.`:`Complete ${tg===1?'1 goal':tg+' goals'} ${when}.`}${n>tg?` <span class="bn">+${n-tg} ${k==='bad'?'more':'bonus'}</span>`:''}</span>`}${bar(Math.min(n,tg),tg,'rowbar',n>tg?' ['+n+']':'')}</div></div>`;
+  <div class="tmid"><span class="nm">${SETKINDS[k].name}</span>${slim?'':`<span class="sub">${k==='bad'?`${tg} allowed ${when}.`:`Complete ${tg===1?'1 goal':tg+' goals'} ${when}.`}${n>tg?` <span class="bn">+${n-tg} ${k==='bad'?'more':'bonus'}</span>`:''}</span>`}${k==='bad'?rbar(n,tg,'rowbar'):bar(Math.min(n,tg),tg,'rowbar',n>tg?' ['+n+']':'')}</div></div>`;
 }
 function row(t,arr){
   const clp=collapsing.has(t.id)&&arr!==true,arv=collapsing.has(t.id)&&arr===true;   // arr: this row is shown in the "reached" place, where it grows in while its old place closes
   const u=used(t),dg=t.max_per_day,full=u>=dg,cap=t.type==='bad'&&view==='__hist'?full:u>=dmax(t),future=isFuture(),bonus=nextBonus(t),when=sel===today()?'today':'that day';
   return `<div class="task ${full?'done':''} ${completing.has(t.id)?'completing':''} ${clp?'collapsing':''} ${arv?'arriving':''} ${t.type==='bad'?'badtask':''} rarity-${t.rarity}" data-id="${esc(t.id)}"><div class="ico">${icon(t)}</div><button class="more" data-a="more" aria-label="Star, undo, edit" aria-expanded="false"><i></i></button>
-  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
+  <div class="tmid"><span class="nm">${esc(t.name)}</span><span class="sub">${t.type==='bad'?`${dg} allowed ${when}.`:`Complete ${dg===1?'once':dg+' times'} ${when}.`}${u>dg?` <span class="bn">+${u-dg} ${t.type==='bad'?'slip'+(u-dg===1?'':'s'):'bonus'}</span>`:''}</span>${t.type==='bad'?rbar(u,dg,'rowbar'):bar(Math.min(u,dg),dg,'rowbar',u>dg?' ['+u+']':'')}</div>
   <div class="tact"><button class="claim${bonus&&!cap&&!future?' bonus':''}${cap&&!future?' capped':''}" data-a="claim" ${future?'disabled':''} ${bonus&&!cap&&!future?`title="${t.type==='bad'?'Another slip (no XP change)':'Bonus check: '+Math.round(BONUS_XP*100)+'% XP'}"`:''}${cap&&!future?` aria-label="${sel===today()?'Done today':'Done'}" title="${sel===today()?'Done today':'Done'} - tap to replay the effect"`:''}>${future?'Not yet':cap?'<i class="dm"></i>'.repeat(Math.max(1,RARITIES.indexOf(t.rarity)+1)):bonus?(t.type==='bad'?'Slip again':'Bonus check'):'Check'}</button>
   <div class="side"><button data-a="star" class="star ${t.star?'on':''}" aria-pressed="${!!t.star}" title="${t.star?'Unstar':'Star'}: starred tasks stay on top of Available today">${t.star?'★':'☆'}</button><button data-a="undo" title="Undo last check on this day" ${u?'':'disabled'}>↶</button><button data-a="reset" class="rst" title="Reset this task to 0 for the shown day" aria-label="Reset" ${u?'':'disabled'}>&#x232B;&#xFE0E;</button><button data-a="edit" title="Edit">✎</button></div></div></div>`;   /* DESKTOP ONLY: hover pill with "+" (duplicate), see arcane.css */
 }

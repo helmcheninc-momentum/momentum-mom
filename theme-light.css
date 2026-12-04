@@ -199,3 +199,6 @@ html.light .task:not([class*="rarity-"]) .bar i{background-image:var(--gloss),li
 html.light .task.rarity-common .bar,html.light .task:not([class*="rarity-"]) .bar{border-color:#9a9aa2}
 /* 6.9.1: round close button of the icon picker */
 html.light #icondlg .icoclose{border-color:#d0d0d6;background:rgba(255,255,255,.96);color:#323232;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+html.light .bar.neg{box-shadow:0 0 0 1px #000,inset 0 2px 5px #000,inset 0 0 0 999px rgba(214,58,58,.28)}
+html.light .bar.neg b span{color:#8c1010}

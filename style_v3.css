@@ -549,3 +549,7 @@ html.cloud #bSendNas{display:none}
 .advsum{padding:8px 0;font-size:14px;font-weight:600;color:var(--c-muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .advsum::before{content:"\25B8  "}
 .more.advwrap.open .advsum::before{content:"\25BE  "}
+
+/* 6.9.15: Bad Treats count down; below zero the bar turns red-tinted with a red number */
+.bar.neg{box-shadow:0 0 0 1px #000,inset 0 2px 5px #000,inset 0 0 0 999px rgba(214,58,58,.38)}
+.bar.neg b span{color:#ffb3b3}
